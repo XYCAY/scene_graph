@@ -1,0 +1,316 @@
+{
+  "schema_version": "0.1.0",
+  "graph_id": "chair_graph_final",
+  "created_at_ns": 1796026747217710170,
+  "conventions": {
+    "global_frame": "odom",
+    "length_unit": "m",
+    "angle_unit": "rad",
+    "time_unit": "ns"
+  },
+  "source": {
+    "bag_name": "20261127_demo_layout_a",
+    "calibration_uri": "calib.yaml"
+  },
+  "pipeline": {
+    "name": "chair_bag_builder",
+    "version": "0.1.0",
+    "stride": 10,
+    "confidence": 0.5,
+    "association_distance_m": 0.8,
+    "min_observations": 2
+  },
+  "objects": [
+    {
+      "id": "obj_000001",
+      "semantic": {
+        "label": "chair",
+        "source": "yolo11s_seg"
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          0.712550014257431,
+          0.19507499784231191,
+          -0.6944000124931335
+        ],
+        "position_type": "median_of_recent_observations",
+        "aabb": {
+          "min": [
+            0.4974399971961976,
+            -0.05975199908018113,
+            -1.1295599555969238
+          ],
+          "max": [
+            0.9542719984054566,
+            0.39767200708389283,
+            -0.3325000107288361
+          ]
+        },
+        "source": "best_observation"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 51,
+        "first_seen_ns": 6874463437693,
+        "last_seen_ns": 6923200502673,
+        "first_observation_id": "obs_000000",
+        "last_observation_id": "obs_000139"
+      }
+    },
+    {
+      "id": "obj_000002",
+      "semantic": {
+        "label": "chair",
+        "source": "yolo11s_seg"
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -0.6177500188350677,
+          -1.345750033855438,
+          -0.7524499893188477
+        ],
+        "position_type": "median_of_recent_observations",
+        "aabb": {
+          "min": [
+            -1.054682013988495,
+            -2.0064880895614623,
+            -1.127763981819153
+          ],
+          "max": [
+            -0.34345399975776636,
+            -1.169615960121155,
+            -0.35148999214172366
+          ]
+        },
+        "source": "best_observation"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 50,
+        "first_seen_ns": 6874463437693,
+        "last_seen_ns": 6923200502673,
+        "first_observation_id": "obs_000001",
+        "last_observation_id": "obs_000140"
+      }
+    },
+    {
+      "id": "obj_000003",
+      "semantic": {
+        "label": "chair",
+        "source": "yolo11s_seg"
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          2.4633249640464783,
+          0.733999997377396,
+          -0.6621749997138977
+        ],
+        "position_type": "median_of_recent_observations",
+        "aabb": {
+          "min": [
+            2.369540090560913,
+            0.5511640048027034,
+            -1.113012018203735
+          ],
+          "max": [
+            3.072679958343505,
+            0.9326360034942622,
+            -0.3782880103588104
+          ]
+        },
+        "source": "best_observation"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 13,
+        "first_seen_ns": 6875438210541,
+        "last_seen_ns": 6908579416454,
+        "first_observation_id": "obs_000004",
+        "last_observation_id": "obs_000101"
+      }
+    },
+    {
+      "id": "obj_000004",
+      "semantic": {
+        "label": "chair",
+        "source": "yolo11s_seg"
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -2.8011499643325806,
+          -3.20295000076294,
+          -1.0625
+        ],
+        "position_type": "median_of_recent_observations",
+        "aabb": {
+          "min": [
+            -2.9495799636840814,
+            -3.693604068756103,
+            -1.1407080173492432
+          ],
+          "max": [
+            -2.638087978363037,
+            -3.0276559829711913,
+            -0.7342920088768005
+          ]
+        },
+        "source": "best_observation"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 9,
+        "first_seen_ns": 6876412923264,
+        "last_seen_ns": 6889084587704,
+        "first_observation_id": "obs_000007",
+        "last_observation_id": "obs_000048"
+      }
+    },
+    {
+      "id": "obj_000005",
+      "semantic": {
+        "label": "chair",
+        "source": "yolo11s_seg"
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          3.7095999717712407,
+          -0.010300000198185291,
+          -0.7684999704360963
+        ],
+        "position_type": "median_of_recent_observations",
+        "aabb": {
+          "min": [
+            3.589784054756165,
+            -0.29646400034427683,
+            -1.1216039776802065
+          ],
+          "max": [
+            4.730571880340577,
+            0.16823600023984897,
+            -0.36088599026203166
+          ]
+        },
+        "source": "best_observation"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 9,
+        "first_seen_ns": 6880311913822,
+        "last_seen_ns": 6906629869300,
+        "first_observation_id": "obs_000020",
+        "last_observation_id": "obs_000095"
+      }
+    },
+    {
+      "id": "obj_000006",
+      "semantic": {
+        "label": "chair",
+        "source": "yolo11s_seg"
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -2.512650012969971,
+          -1.72079998254776,
+          -0.7563749998807906
+        ],
+        "position_type": "median_of_recent_observations",
+        "aabb": {
+          "min": [
+            -3.8843999433517458,
+            -2.6119220542907713,
+            -1.1732020330429078
+          ],
+          "max": [
+            -2.1995339441299446,
+            -1.407853968143463,
+            -0.25083599478006385
+          ]
+        },
+        "source": "best_observation"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 8,
+        "first_seen_ns": 6909554099469,
+        "last_seen_ns": 6923200502673,
+        "first_observation_id": "obs_000103",
+        "last_observation_id": "obs_000141"
+      }
+    },
+    {
+      "id": "obj_000007",
+      "semantic": {
+        "label": "chair",
+        "source": "yolo11s_seg"
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -4.0671749114990225,
+          -0.738525003194809,
+          -0.7533250153064728
+        ],
+        "position_type": "median_of_recent_observations",
+        "aabb": {
+          "min": [
+            -4.531409873962402,
+            -1.0073459839820862,
+            -1.119811975955963
+          ],
+          "max": [
+            -3.6281719827651977,
+            -0.5769600236415865,
+            -0.4429879987239837
+          ]
+        },
+        "source": "best_observation"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 2,
+        "first_seen_ns": 6920276288088,
+        "last_seen_ns": 6923200502673,
+        "first_observation_id": "obs_000132",
+        "last_observation_id": "obs_000142"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "near:obj_000004:obj_000006",
+      "source": "obj_000004",
+      "target": "obj_000006",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_aabb_min_distance",
+        "threshold_m": 0.6
+      },
+      "evidence": {
+        "distance_m": 0.4157
+      }
+    },
+    {
+      "id": "near:obj_000006:obj_000007",
+      "source": "obj_000006",
+      "target": "obj_000007",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_aabb_min_distance",
+        "threshold_m": 0.6
+      },
+      "evidence": {
+        "distance_m": 0.4005
+      }
+    }
+  ]
+}
