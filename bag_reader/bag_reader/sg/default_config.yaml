@@ -1,0 +1,115 @@
+# 场景图自动构建默认配置（v0.2）
+# 所有长度单位 m，时间单位 ns。可用 --config 覆盖，或 --set key.sub=value 临时修改。
+
+input:
+  image_topic: /odin1/image/compressed
+  cloud_topic: /odin1/cloud_slam
+  odometry_topics: [/odin1/odometry, /odin1/odometry_highfreq]
+  calibration: ~/.ros/odin_ros_driver/calib.yaml
+  camera_frame: camera_0
+  imu_frame: imu
+  global_frame: odom
+  stride: 5            # 每隔多少张图像处理一次（10 Hz 图像 → 2 Hz）
+  start: 0
+  end: -1
+  cloud_window: 5      # 用最近多少帧 cloud_slam 累积投影（加密点云）
+  map_voxel_m: 0.05
+
+detectors:
+  - name: yolo11s_seg
+    kind: closed       # 闭集 COCO 模型，负责高稳定度椅子实例分割，并对背包/行人提供互斥否决
+    weights: ~/yolo11s-seg.pt
+    image_size: 1280
+    confidence: 0.30
+    retina_masks: false
+    labels:            # 模型原始类别 → 场景图类别
+      chair: chair
+    veto_labels: [backpack, handbag, suitcase, person]
+  - name: yoloe11s_seg
+    kind: text_prompt  # 开放词汇分割模型，用文本提示补齐桌/柜/门等类别
+    weights: ~/weights/yoloe-11s-seg.pt
+    image_size: 1280
+    confidence: 0.15
+    retina_masks: false
+    labels:            # 文本提示 → 场景图类别
+      chair: chair
+      table: table
+      desk: table
+      cabinet: cabinet
+      door: door
+      trash bin: trash_bin
+      shelf: shelf
+      monitor: monitor
+      whiteboard: whiteboard
+    distractors:       # 负样本对比提示词（参与开放词汇分类竞争，防止背包/纸箱/百叶窗/机器狗误归入目标类，不进入场景图）
+      - backpack
+      - bag
+      - suitcase
+      - box
+      - cardboard box
+      - equipment case
+      - window
+      - window blind
+      - robot dog
+      - person
+
+# 每类参数：
+# conf: 最终保留的检测置信度；gate: 关联时中心距离尺度 (m)；
+# max_extent: 重力对齐 OBB 的 [最大水平长, 最大水平宽, 最大高度] (m)，与朝向角无关；
+# min_height: 最小高度先验 (m，可选，用于门等高物体防误检)；color: 可视化 RGB
+classes:
+  default:    {conf: 0.30, gate: 1.00, max_extent: [3.5, 2.5, 2.6], min_length: 0.15, min_height: 0.05, floor_grounded: false, color: [128, 128, 128]}
+  chair:      {conf: 0.40, gate: 0.75, max_extent: [1.3, 1.3, 1.5], min_length: 0.34, min_height: 0.35, floor_grounded: true,  color: [220, 60, 60]}
+  table:      {conf: 0.25, gate: 1.80, max_extent: [5.5, 2.5, 1.5], min_length: 0.50, min_height: 0.35, floor_grounded: true,  color: [50, 130, 220]}
+  cabinet:    {conf: 0.25, gate: 1.40, max_extent: [3.8, 1.8, 2.6], min_length: 0.32, min_height: 0.35, floor_grounded: false, color: [50, 175, 85]}
+  door:       {conf: 0.20, gate: 1.00, max_extent: [2.6, 1.6, 2.8], min_length: 0.45, min_height: 0.90, floor_grounded: true,  color: [165, 85, 205]}
+  trash_bin:  {conf: 0.30, gate: 0.60, max_extent: [1.0, 1.0, 1.3], min_length: 0.18, min_height: 0.18, floor_grounded: true,  color: [230, 155, 35]}
+  shelf:      {conf: 0.30, gate: 1.40, max_extent: [3.5, 1.8, 2.6], min_length: 0.30, min_height: 0.30, floor_grounded: false, color: [145, 95, 50]}
+  monitor:    {conf: 0.32, gate: 0.60, max_extent: [1.5, 0.9, 1.2], min_length: 0.20, min_height: 0.15, floor_grounded: false, color: [35, 185, 195]}
+  whiteboard: {conf: 0.45, gate: 1.50, max_extent: [4.2, 1.2, 2.5], min_length: 0.60, min_height: 0.40, floor_grounded: false, color: [195, 70, 165]}
+
+detection:
+  duplicate_mask_iou: 0.55    # 同类不同模型/提示的重复检测抑制
+  cross_label_mask_iou: 0.80  # 不同类别高度重合时只保留置信度高者
+  min_mask_pixels: 400
+  foreground_area_ratio: 0.70 # 较小前景掩码从较大背景掩码中扣除重叠像素的面积比上限
+
+geometry:
+  mask_erode_px: 3            # 掩码腐蚀，减少边缘背景渗漏
+  occlusion_window_px: 7      # 深度图窗口最小值，处理稀疏点云遮挡
+  occlusion_tolerance_m: 0.08
+  occlusion_tolerance_ratio: 0.03
+  max_depth_m: 8.0
+  min_points: 12
+  dbscan_eps_m: 0.14
+  dbscan_depth_scale: 0.035   # 随距离自适应聚类半径 eps = max(dbscan_eps_m, scale * median_depth)
+  dbscan_min_points: 5
+  voxel_m: 0.03
+
+association:
+  geometric_weight: 0.60      # 相似度 = w*点云重叠率 + (1-w)*中心距离相似度
+  overlap_radius_m: 0.10
+  min_similarity: 0.28
+
+mapping:
+  min_observations: 3         # 至少被观测多少次才 confirmed
+  stale_tentative_frames: 30  # 单次观测超过多少处理帧未再出现则清理
+  max_track_points: 15000
+  min_voxel_hits: 2           # 多帧物体输出时体素至少被命中次数（不足点数时自动回退 1）
+  merge_overlap: 0.45         # 后处理：同类点云重叠率超过即合并
+  merge_cross_label_overlap: 0.70
+
+relations:
+  near_distance_m: 0.55       # 点云 XY 表面最小间距
+  on_vertical_tolerance_m: 0.18
+  on_min_xy_overlap: 0.45
+  include_directional: true   # 生成带明确观察者参照系的 left_of / right_of 关系
+  direction_max_distance_m: 2.2
+  direction_min_lateral_m: 0.25
+  direction_lateral_ratio: 0.50
+
+output:
+  dirname: scene_graph_v2
+  map_voxel_m: 0.05
+  save_debug_frames: false
+  crop_max_size: 320

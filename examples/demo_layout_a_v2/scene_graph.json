@@ -1,0 +1,6419 @@
+{
+  "schema_version": "0.2.0",
+  "graph_id": "scene_graph_v2",
+  "created_at_ns": 1796718657941376603,
+  "conventions": {
+    "global_frame": "odom",
+    "gravity_axis": "+Z",
+    "length_unit": "m",
+    "angle_unit": "rad",
+    "time_unit": "ns",
+    "direction_reference": {
+      "type": "observer_los",
+      "description": "观察者指向参照物体的水平视线为前向(+f)，+Z 为上向(+u)，左向 l = u × f，右向 r = -l",
+      "observer_position_odom": [
+        -3.3876,
+        1.2564,
+        -0.0494
+      ],
+      "observer_forward_yaw_rad": -0.5997
+    }
+  },
+  "source": {
+    "bag_path": "/home/asus/bags/20261127_demo_layout_a/bag",
+    "bag_name": "20261127_demo_layout_a",
+    "calibration_uri": "calib.yaml",
+    "input_stats": {
+      "images": 508,
+      "selected": 102,
+      "frames": 102,
+      "tf_failures": 0,
+      "unpaired": 0
+    }
+  },
+  "pipeline": {
+    "name": "odin1_scene_graph_v2",
+    "version": "0.2.0",
+    "elapsed_s": 121.44,
+    "mapper_stats": {
+      "det_raw": 2360,
+      "det_low_conf": 715,
+      "det_small_mask": 0,
+      "det_duplicate": 300,
+      "det_distractor": 242,
+      "det_vetoed": 1,
+      "rej_dbscan_sparse": 5,
+      "rej_height_too_small": 92,
+      "rej_length_too_small": 72,
+      "valid_observations": 1079,
+      "rej_few_projected_points": 94,
+      "assoc_created": 48,
+      "assoc_matched": 1031,
+      "stale_tentative_pruned": 5,
+      "rej_extent_too_large": 2,
+      "post_merged_nodes": 10,
+      "rej_final_sparse": 1
+    },
+    "config": {
+      "input": {
+        "image_topic": "/odin1/image/compressed",
+        "cloud_topic": "/odin1/cloud_slam",
+        "odometry_topics": [
+          "/odin1/odometry",
+          "/odin1/odometry_highfreq"
+        ],
+        "calibration": "~/.ros/odin_ros_driver/calib.yaml",
+        "camera_frame": "camera_0",
+        "imu_frame": "imu",
+        "global_frame": "odom",
+        "stride": 5,
+        "start": 0,
+        "end": -1,
+        "cloud_window": 5,
+        "map_voxel_m": 0.05
+      },
+      "detectors": [
+        {
+          "name": "yolo11s_seg",
+          "kind": "closed",
+          "weights": "~/yolo11s-seg.pt",
+          "image_size": 1280,
+          "confidence": 0.3,
+          "retina_masks": false,
+          "labels": {
+            "chair": "chair"
+          },
+          "veto_labels": [
+            "backpack",
+            "handbag",
+            "suitcase",
+            "person"
+          ]
+        },
+        {
+          "name": "yoloe11s_seg",
+          "kind": "text_prompt",
+          "weights": "~/weights/yoloe-11s-seg.pt",
+          "image_size": 1280,
+          "confidence": 0.15,
+          "retina_masks": false,
+          "labels": {
+            "chair": "chair",
+            "table": "table",
+            "desk": "table",
+            "cabinet": "cabinet",
+            "door": "door",
+            "trash bin": "trash_bin",
+            "shelf": "shelf",
+            "monitor": "monitor",
+            "whiteboard": "whiteboard"
+          },
+          "distractors": [
+            "backpack",
+            "bag",
+            "suitcase",
+            "cardboard box",
+            "equipment case",
+            "robot dog",
+            "person"
+          ]
+        }
+      ],
+      "classes": {
+        "default": {
+          "conf": 0.3,
+          "gate": 1.0,
+          "max_extent": [
+            3.5,
+            2.5,
+            2.6
+          ],
+          "min_length": 0.15,
+          "min_height": 0.05,
+          "color": [
+            128,
+            128,
+            128
+          ]
+        },
+        "chair": {
+          "conf": 0.4,
+          "gate": 0.75,
+          "max_extent": [
+            1.3,
+            1.3,
+            1.5
+          ],
+          "min_length": 0.34,
+          "min_height": 0.35,
+          "color": [
+            220,
+            60,
+            60
+          ]
+        },
+        "table": {
+          "conf": 0.25,
+          "gate": 1.8,
+          "max_extent": [
+            5.5,
+            2.5,
+            1.5
+          ],
+          "min_length": 0.5,
+          "min_height": 0.35,
+          "color": [
+            50,
+            130,
+            220
+          ]
+        },
+        "cabinet": {
+          "conf": 0.25,
+          "gate": 1.4,
+          "max_extent": [
+            3.8,
+            1.8,
+            2.6
+          ],
+          "min_length": 0.32,
+          "min_height": 0.35,
+          "color": [
+            50,
+            175,
+            85
+          ]
+        },
+        "door": {
+          "conf": 0.18,
+          "gate": 1.0,
+          "max_extent": [
+            2.6,
+            1.6,
+            2.8
+          ],
+          "min_length": 0.45,
+          "min_height": 0.9,
+          "color": [
+            165,
+            85,
+            205
+          ]
+        },
+        "trash_bin": {
+          "conf": 0.3,
+          "gate": 0.6,
+          "max_extent": [
+            1.0,
+            1.0,
+            1.3
+          ],
+          "min_length": 0.18,
+          "min_height": 0.18,
+          "color": [
+            230,
+            155,
+            35
+          ]
+        },
+        "shelf": {
+          "conf": 0.3,
+          "gate": 1.4,
+          "max_extent": [
+            3.5,
+            1.8,
+            2.6
+          ],
+          "min_length": 0.3,
+          "min_height": 0.3,
+          "color": [
+            145,
+            95,
+            50
+          ]
+        },
+        "monitor": {
+          "conf": 0.32,
+          "gate": 0.6,
+          "max_extent": [
+            1.5,
+            0.9,
+            1.2
+          ],
+          "min_length": 0.2,
+          "min_height": 0.15,
+          "color": [
+            35,
+            185,
+            195
+          ]
+        },
+        "whiteboard": {
+          "conf": 0.45,
+          "gate": 1.5,
+          "max_extent": [
+            4.2,
+            1.2,
+            2.5
+          ],
+          "min_length": 0.6,
+          "min_height": 0.4,
+          "color": [
+            195,
+            70,
+            165
+          ]
+        }
+      },
+      "detection": {
+        "duplicate_mask_iou": 0.55,
+        "cross_label_mask_iou": 0.8,
+        "min_mask_pixels": 400,
+        "foreground_area_ratio": 0.7
+      },
+      "geometry": {
+        "mask_erode_px": 3,
+        "occlusion_window_px": 7,
+        "occlusion_tolerance_m": 0.08,
+        "occlusion_tolerance_ratio": 0.03,
+        "max_depth_m": 8.0,
+        "min_points": 12,
+        "dbscan_eps_m": 0.14,
+        "dbscan_depth_scale": 0.035,
+        "dbscan_min_points": 5,
+        "voxel_m": 0.03
+      },
+      "association": {
+        "geometric_weight": 0.6,
+        "overlap_radius_m": 0.1,
+        "min_similarity": 0.28
+      },
+      "mapping": {
+        "min_observations": 3,
+        "stale_tentative_frames": 30,
+        "max_track_points": 15000,
+        "min_voxel_hits": 2,
+        "merge_overlap": 0.45,
+        "merge_cross_label_overlap": 0.7
+      },
+      "relations": {
+        "near_distance_m": 0.55,
+        "on_vertical_tolerance_m": 0.18,
+        "on_min_xy_overlap": 0.45,
+        "include_directional": true,
+        "direction_max_distance_m": 2.2,
+        "direction_min_lateral_m": 0.25,
+        "direction_lateral_ratio": 0.5
+      },
+      "output": {
+        "dirname": "scene_graph_v2",
+        "map_voxel_m": 0.05,
+        "save_debug_frames": false,
+        "crop_max_size": 320
+      }
+    }
+  },
+  "summary": {
+    "object_count": 25,
+    "class_counts": {
+      "cabinet": 5,
+      "chair": 9,
+      "monitor": 3,
+      "shelf": 1,
+      "table": 3,
+      "trash_bin": 2,
+      "whiteboard": 2
+    },
+    "edge_count": 165,
+    "relation_counts": {
+      "left_of": 73,
+      "near": 26,
+      "on": 1,
+      "right_of": 65
+    },
+    "nearest_chair_to_table": {
+      "target_id": "obj_000005",
+      "target_name": "chair_02",
+      "target_color": "gray",
+      "target_observations": 101,
+      "anchor_id": "obj_000013",
+      "anchor_name": "table_01",
+      "surface_distance_m": 0.0002,
+      "footprint_overlap": 0.4591,
+      "aabb_xy_distance_m": 0.0,
+      "center_xy_distance_m": 1.4384
+    }
+  },
+  "objects": [
+    {
+      "id": "obj_000001",
+      "name": "trash_bin_01",
+      "semantic": {
+        "label": "trash_bin",
+        "mean_confidence": 0.6935,
+        "max_confidence": 0.9299,
+        "sources": {
+          "yoloe11s_seg": 43
+        },
+        "label_votes": {
+          "trash_bin": 43
+        }
+      },
+      "attributes": {
+        "color": "blue",
+        "rgb": [
+          103,
+          128,
+          141
+        ],
+        "color_votes": {
+          "blue": 43
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -2.0544,
+          -1.9679,
+          -0.8853
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            -2.3559,
+            -2.2722,
+            -1.1156
+          ],
+          "max": [
+            -1.9051,
+            -1.8794,
+            -0.7345
+          ]
+        },
+        "obb": {
+          "center": [
+            -2.0993,
+            -2.0349,
+            -0.925
+          ],
+          "size": [
+            0.5018,
+            0.364,
+            0.3811
+          ],
+          "yaw": -0.3131
+        },
+        "quality": {
+          "voxel_count": 680,
+          "raw_voxel_count": 899,
+          "multi_hit_ratio": 0.7564,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.0769
+        },
+        "pointcloud_uri": "clouds/obj_000001.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 43,
+        "first_seen_ns": 6874463437693,
+        "last_seen_ns": 6923687830931,
+        "best_frame_index": 355,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000001_trash_bin_01.jpg"
+      }
+    },
+    {
+      "id": "obj_000002",
+      "name": "monitor_01",
+      "semantic": {
+        "label": "monitor",
+        "mean_confidence": 0.4106,
+        "max_confidence": 0.5795,
+        "sources": {
+          "yoloe11s_seg": 74
+        },
+        "label_votes": {
+          "monitor": 74
+        }
+      },
+      "attributes": {
+        "color": "black",
+        "rgb": [
+          23,
+          24,
+          25
+        ],
+        "color_votes": {
+          "black": 74
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -0.737,
+          -2.4955,
+          -0.1645
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            -1.1863,
+            -2.7712,
+            -0.3393
+          ],
+          "max": [
+            -0.4466,
+            -2.3077,
+            -0.0155
+          ]
+        },
+        "obb": {
+          "center": [
+            -0.8326,
+            -2.5405,
+            -0.1774
+          ],
+          "size": [
+            0.7665,
+            0.3683,
+            0.3238
+          ],
+          "yaw": 0.1464
+        },
+        "quality": {
+          "voxel_count": 732,
+          "raw_voxel_count": 1024,
+          "multi_hit_ratio": 0.7148,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.107
+        },
+        "pointcloud_uri": "clouds/obj_000002.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 74,
+        "first_seen_ns": 6874463437693,
+        "last_seen_ns": 6922225759742,
+        "best_frame_index": 285,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000002_monitor_01.jpg"
+      }
+    },
+    {
+      "id": "obj_000003",
+      "name": "chair_01",
+      "semantic": {
+        "label": "chair",
+        "mean_confidence": 0.921,
+        "max_confidence": 0.9667,
+        "sources": {
+          "yolo11s_seg": 75,
+          "yoloe11s_seg": 27
+        },
+        "label_votes": {
+          "chair": 102
+        }
+      },
+      "attributes": {
+        "color": "gray",
+        "rgb": [
+          91,
+          93,
+          94
+        ],
+        "color_votes": {
+          "gray": 93,
+          "blue": 9
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          0.6741,
+          0.2792,
+          -0.6994
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            0.325,
+            -0.1027,
+            -1.1279
+          ],
+          "max": [
+            1.0313,
+            0.4899,
+            -0.3257
+          ]
+        },
+        "obb": {
+          "center": [
+            0.6745,
+            0.1901,
+            -0.7268
+          ],
+          "size": [
+            0.7006,
+            0.5984,
+            0.8022
+          ],
+          "yaw": -0.0561
+        },
+        "quality": {
+          "voxel_count": 3628,
+          "raw_voxel_count": 4523,
+          "multi_hit_ratio": 0.8021,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.1368
+        },
+        "pointcloud_uri": "clouds/obj_000003.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 102,
+        "first_seen_ns": 6874463437693,
+        "last_seen_ns": 6923687830931,
+        "best_frame_index": 500,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000003_chair_01.jpg"
+      }
+    },
+    {
+      "id": "obj_000004",
+      "name": "monitor_02",
+      "semantic": {
+        "label": "monitor",
+        "mean_confidence": 0.4062,
+        "max_confidence": 0.5132,
+        "sources": {
+          "yoloe11s_seg": 28
+        },
+        "label_votes": {
+          "monitor": 28
+        }
+      },
+      "attributes": {
+        "color": "black",
+        "rgb": [
+          25,
+          23,
+          22
+        ],
+        "color_votes": {
+          "black": 28
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -2.237,
+          -2.5372,
+          -0.0765
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            -2.4713,
+            -2.7661,
+            -0.281
+          ],
+          "max": [
+            -2.0019,
+            -2.4272,
+            0.0992
+          ]
+        },
+        "obb": {
+          "center": [
+            -2.2114,
+            -2.6056,
+            -0.0909
+          ],
+          "size": [
+            0.4893,
+            0.3108,
+            0.3802
+          ],
+          "yaw": 0.2692
+        },
+        "quality": {
+          "voxel_count": 644,
+          "raw_voxel_count": 735,
+          "multi_hit_ratio": 0.8762,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.0122
+        },
+        "pointcloud_uri": "clouds/obj_000004.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 28,
+        "first_seen_ns": 6874463437693,
+        "last_seen_ns": 6891034020650,
+        "best_frame_index": 120,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000004_monitor_02.jpg"
+      }
+    },
+    {
+      "id": "obj_000005",
+      "name": "chair_02",
+      "semantic": {
+        "label": "chair",
+        "mean_confidence": 0.8686,
+        "max_confidence": 0.9352,
+        "sources": {
+          "yolo11s_seg": 20,
+          "yoloe11s_seg": 81
+        },
+        "label_votes": {
+          "chair": 101
+        }
+      },
+      "attributes": {
+        "color": "gray",
+        "rgb": [
+          69,
+          71,
+          67
+        ],
+        "color_votes": {
+          "gray": 75,
+          "black": 9,
+          "brown": 10,
+          "blue": 7
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -0.7037,
+          -1.3843,
+          -0.7325
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            -1.2118,
+            -1.9914,
+            -1.1452
+          ],
+          "max": [
+            -0.1635,
+            -1.1611,
+            -0.3455
+          ]
+        },
+        "obb": {
+          "center": [
+            -0.6947,
+            -1.6559,
+            -0.7454
+          ],
+          "size": [
+            0.9885,
+            0.9114,
+            0.7997
+          ],
+          "yaw": -0.4114
+        },
+        "quality": {
+          "voxel_count": 3156,
+          "raw_voxel_count": 4425,
+          "multi_hit_ratio": 0.7132,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.1103
+        },
+        "pointcloud_uri": "clouds/obj_000005.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 101,
+        "first_seen_ns": 6874463437693,
+        "last_seen_ns": 6923687830931,
+        "best_frame_index": 275,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000005_chair_02.jpg"
+      }
+    },
+    {
+      "id": "obj_000008",
+      "name": "chair_03",
+      "semantic": {
+        "label": "chair",
+        "mean_confidence": 0.7254,
+        "max_confidence": 0.9107,
+        "sources": {
+          "yoloe11s_seg": 50,
+          "yolo11s_seg": 9
+        },
+        "label_votes": {
+          "chair": 59
+        }
+      },
+      "attributes": {
+        "color": "gray",
+        "rgb": [
+          103,
+          94,
+          88
+        ],
+        "color_votes": {
+          "gray": 40,
+          "brown": 14,
+          "black": 5
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -2.4767,
+          -1.5088,
+          -0.6734
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            -2.799,
+            -2.0368,
+            -1.1566
+          ],
+          "max": [
+            -2.2033,
+            -1.3407,
+            -0.2361
+          ]
+        },
+        "obb": {
+          "center": [
+            -2.5169,
+            -1.6737,
+            -0.6963
+          ],
+          "size": [
+            0.745,
+            0.6977,
+            0.9205
+          ],
+          "yaw": -0.6054
+        },
+        "quality": {
+          "voxel_count": 1840,
+          "raw_voxel_count": 3155,
+          "multi_hit_ratio": 0.5892,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.1389
+        },
+        "pointcloud_uri": "clouds/obj_000008.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 59,
+        "first_seen_ns": 6874463437693,
+        "last_seen_ns": 6923687830931,
+        "best_frame_index": 140,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000008_chair_03.jpg"
+      }
+    },
+    {
+      "id": "obj_000009",
+      "name": "cabinet_01",
+      "semantic": {
+        "label": "cabinet",
+        "mean_confidence": 0.5387,
+        "max_confidence": 0.7745,
+        "sources": {
+          "yoloe11s_seg": 37
+        },
+        "label_votes": {
+          "cabinet": 37
+        }
+      },
+      "attributes": {
+        "color": "white",
+        "rgb": [
+          147,
+          145,
+          145
+        ],
+        "color_votes": {
+          "white": 12,
+          "gray": 25
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          0.9485,
+          3.0392,
+          -0.6754
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            0.1903,
+            2.8743,
+            -1.0754
+          ],
+          "max": [
+            2.2548,
+            3.3476,
+            -0.3108
+          ]
+        },
+        "obb": {
+          "center": [
+            1.214,
+            3.1845,
+            -0.6931
+          ],
+          "size": [
+            2.101,
+            0.2292,
+            0.7646
+          ],
+          "yaw": 0.2191
+        },
+        "quality": {
+          "voxel_count": 3184,
+          "raw_voxel_count": 4231,
+          "multi_hit_ratio": 0.7528,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.5419
+        },
+        "pointcloud_uri": "clouds/obj_000009.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 37,
+        "first_seen_ns": 6874463437693,
+        "last_seen_ns": 6902730921575,
+        "best_frame_index": 180,
+        "merged_from": [
+          "obj_000024"
+        ]
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000009_cabinet_01.jpg"
+      }
+    },
+    {
+      "id": "obj_000010",
+      "name": "whiteboard_01",
+      "semantic": {
+        "label": "whiteboard",
+        "mean_confidence": 0.845,
+        "max_confidence": 0.9451,
+        "sources": {
+          "yoloe11s_seg": 88
+        },
+        "label_votes": {
+          "whiteboard": 88
+        }
+      },
+      "attributes": {
+        "color": "white",
+        "rgb": [
+          158,
+          160,
+          161
+        ],
+        "color_votes": {
+          "white": 66,
+          "gray": 22
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          2.1699,
+          -3.8598,
+          0.3455
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            0.4094,
+            -4.2957,
+            -0.2458
+          ],
+          "max": [
+            4.1548,
+            -3.3775,
+            1.1806
+          ]
+        },
+        "obb": {
+          "center": [
+            2.284,
+            -3.8352,
+            0.4674
+          ],
+          "size": [
+            3.8514,
+            0.0769,
+            1.4263
+          ],
+          "yaw": 0.2386
+        },
+        "quality": {
+          "voxel_count": 13877,
+          "raw_voxel_count": 15000,
+          "multi_hit_ratio": 0.9251,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.3689
+        },
+        "pointcloud_uri": "clouds/obj_000010.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 88,
+        "first_seen_ns": 6874463437693,
+        "last_seen_ns": 6920276288088,
+        "best_frame_index": 325,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000010_whiteboard_01.jpg"
+      }
+    },
+    {
+      "id": "obj_000011",
+      "name": "chair_07",
+      "semantic": {
+        "label": "chair",
+        "mean_confidence": 0.5793,
+        "max_confidence": 0.8161,
+        "sources": {
+          "yolo11s_seg": 12
+        },
+        "label_votes": {
+          "chair": 12
+        }
+      },
+      "attributes": {
+        "color": "black",
+        "rgb": [
+          46,
+          42,
+          38
+        ],
+        "color_votes": {
+          "black": 12
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -2.8032,
+          -3.2013,
+          -1.0413
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            -2.9269,
+            -3.433,
+            -1.1245
+          ],
+          "max": [
+            -2.6354,
+            -3.0158,
+            -0.6819
+          ]
+        },
+        "obb": {
+          "center": [
+            -2.7862,
+            -3.2256,
+            -0.9032
+          ],
+          "size": [
+            0.4281,
+            0.288,
+            0.4427
+          ],
+          "yaw": -1.4462
+        },
+        "quality": {
+          "voxel_count": 204,
+          "raw_voxel_count": 345,
+          "multi_hit_ratio": 0.5913,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.017
+        },
+        "pointcloud_uri": "clouds/obj_000011.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 12,
+        "first_seen_ns": 6874950843867,
+        "last_seen_ns": 6891034020650,
+        "best_frame_index": 60,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000011_chair_07.jpg"
+      }
+    },
+    {
+      "id": "obj_000012",
+      "name": "chair_04",
+      "semantic": {
+        "label": "chair",
+        "mean_confidence": 0.5898,
+        "max_confidence": 0.8652,
+        "sources": {
+          "yolo11s_seg": 22,
+          "yoloe11s_seg": 15
+        },
+        "label_votes": {
+          "chair": 37
+        }
+      },
+      "attributes": {
+        "color": "gray",
+        "rgb": [
+          110,
+          112,
+          115
+        ],
+        "color_votes": {
+          "gray": 35,
+          "black": 1,
+          "white": 1
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          2.5085,
+          0.7363,
+          -0.8832
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            2.3212,
+            0.4712,
+            -1.1269
+          ],
+          "max": [
+            3.1545,
+            0.9457,
+            -0.3881
+          ]
+        },
+        "obb": {
+          "center": [
+            2.7397,
+            0.6903,
+            -0.7575
+          ],
+          "size": [
+            0.8531,
+            0.4667,
+            0.7388
+          ],
+          "yaw": -0.1302
+        },
+        "quality": {
+          "voxel_count": 1303,
+          "raw_voxel_count": 2002,
+          "multi_hit_ratio": 0.6513,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.0764
+        },
+        "pointcloud_uri": "clouds/obj_000012.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 37,
+        "first_seen_ns": 6874950843867,
+        "last_seen_ns": 6909066752753,
+        "best_frame_index": 340,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000012_chair_04.jpg"
+      }
+    },
+    {
+      "id": "obj_000013",
+      "name": "table_01",
+      "semantic": {
+        "label": "table",
+        "mean_confidence": 0.3981,
+        "max_confidence": 0.7608,
+        "sources": {
+          "yoloe11s_seg": 147
+        },
+        "label_votes": {
+          "table": 147
+        }
+      },
+      "attributes": {
+        "color": "gray",
+        "rgb": [
+          91,
+          93,
+          91
+        ],
+        "color_votes": {
+          "gray": 128,
+          "brown": 2,
+          "black": 15,
+          "white": 2
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          0.7341,
+          -1.3433,
+          -0.5799
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            -2.0149,
+            -2.1731,
+            -1.0594
+          ],
+          "max": [
+            2.8669,
+            -0.6149,
+            -0.3231
+          ]
+        },
+        "obb": {
+          "center": [
+            0.4784,
+            -1.5123,
+            -0.6912
+          ],
+          "size": [
+            5.0632,
+            0.7161,
+            0.7364
+          ],
+          "yaw": 0.2349
+        },
+        "quality": {
+          "voxel_count": 13241,
+          "raw_voxel_count": 15000,
+          "multi_hit_ratio": 0.8827,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 1.3777
+        },
+        "pointcloud_uri": "clouds/obj_000013.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 147,
+        "first_seen_ns": 6874463437693,
+        "last_seen_ns": 6923687830931,
+        "best_frame_index": 255,
+        "merged_from": [
+          "obj_000007",
+          "obj_000021",
+          "obj_000026",
+          "obj_000027",
+          "obj_000028",
+          "obj_000034"
+        ]
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000013_table_01.jpg"
+      }
+    },
+    {
+      "id": "obj_000014",
+      "name": "cabinet_02",
+      "semantic": {
+        "label": "cabinet",
+        "mean_confidence": 0.3056,
+        "max_confidence": 0.4054,
+        "sources": {
+          "yoloe11s_seg": 26
+        },
+        "label_votes": {
+          "cabinet": 26
+        }
+      },
+      "attributes": {
+        "color": "gray",
+        "rgb": [
+          131,
+          132,
+          131
+        ],
+        "color_votes": {
+          "gray": 26
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -1.661,
+          -1.7937,
+          -0.7043
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            -1.8396,
+            -2.2286,
+            -1.0025
+          ],
+          "max": [
+            -1.313,
+            -1.7028,
+            -0.4379
+          ]
+        },
+        "obb": {
+          "center": [
+            -1.5967,
+            -1.8942,
+            -0.7202
+          ],
+          "size": [
+            0.5815,
+            0.4036,
+            0.5646
+          ],
+          "yaw": 0.6277
+        },
+        "quality": {
+          "voxel_count": 1276,
+          "raw_voxel_count": 1668,
+          "multi_hit_ratio": 0.765,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.0464
+        },
+        "pointcloud_uri": "clouds/obj_000014.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 26,
+        "first_seen_ns": 6874950843867,
+        "last_seen_ns": 6906629869300,
+        "best_frame_index": 110,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000014_cabinet_02.jpg"
+      }
+    },
+    {
+      "id": "obj_000015",
+      "name": "trash_bin_02",
+      "semantic": {
+        "label": "trash_bin",
+        "mean_confidence": 0.3983,
+        "max_confidence": 0.6465,
+        "sources": {
+          "yoloe11s_seg": 34
+        },
+        "label_votes": {
+          "trash_bin": 34
+        }
+      },
+      "attributes": {
+        "color": "blue",
+        "rgb": [
+          12,
+          44,
+          99
+        ],
+        "color_votes": {
+          "blue": 34
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          2.5978,
+          1.4005,
+          -0.913
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            2.543,
+            1.2549,
+            -1.1137
+          ],
+          "max": [
+            2.6841,
+            1.5478,
+            -0.744
+          ]
+        },
+        "obb": {
+          "center": [
+            2.6241,
+            1.3992,
+            -0.9288
+          ],
+          "size": [
+            0.2992,
+            0.1334,
+            0.3698
+          ],
+          "yaw": -1.3456
+        },
+        "quality": {
+          "voxel_count": 379,
+          "raw_voxel_count": 471,
+          "multi_hit_ratio": 0.8047,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.0259
+        },
+        "pointcloud_uri": "clouds/obj_000015.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 34,
+        "first_seen_ns": 6875925572132,
+        "last_seen_ns": 6906142494751,
+        "best_frame_index": 245,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000015_trash_bin_02.jpg"
+      }
+    },
+    {
+      "id": "obj_000016",
+      "name": "table_02",
+      "semantic": {
+        "label": "table",
+        "mean_confidence": 0.3415,
+        "max_confidence": 0.4643,
+        "sources": {
+          "yoloe11s_seg": 20
+        },
+        "label_votes": {
+          "table": 20
+        }
+      },
+      "attributes": {
+        "color": "gray",
+        "rgb": [
+          64,
+          71,
+          70
+        ],
+        "color_votes": {
+          "black": 6,
+          "gray": 13,
+          "brown": 1
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          3.4382,
+          -0.6152,
+          -0.6467
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            3.3428,
+            -1.0613,
+            -1.0693
+          ],
+          "max": [
+            4.4124,
+            -0.2171,
+            -0.3787
+          ]
+        },
+        "obb": {
+          "center": [
+            3.9425,
+            -0.5865,
+            -0.724
+          ],
+          "size": [
+            1.1417,
+            0.6078,
+            0.6906
+          ],
+          "yaw": 0.3438
+        },
+        "quality": {
+          "voxel_count": 1323,
+          "raw_voxel_count": 1993,
+          "multi_hit_ratio": 0.6638,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.2997
+        },
+        "pointcloud_uri": "clouds/obj_000016.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 20,
+        "first_seen_ns": 6876412923264,
+        "last_seen_ns": 6910041492476,
+        "best_frame_index": 340,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000016_table_02.jpg"
+      }
+    },
+    {
+      "id": "obj_000018",
+      "name": "table_03",
+      "semantic": {
+        "label": "table",
+        "mean_confidence": 0.3414,
+        "max_confidence": 0.6516,
+        "sources": {
+          "yoloe11s_seg": 18
+        },
+        "label_votes": {
+          "table": 18
+        }
+      },
+      "attributes": {
+        "color": "black",
+        "rgb": [
+          28,
+          28,
+          29
+        ],
+        "color_votes": {
+          "black": 18
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          3.043,
+          1.0289,
+          -0.3952
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            2.8703,
+            0.586,
+            -1.0902
+          ],
+          "max": [
+            3.2485,
+            1.3089,
+            -0.142
+          ]
+        },
+        "obb": {
+          "center": [
+            3.1001,
+            0.9858,
+            -0.6161
+          ],
+          "size": [
+            0.7491,
+            0.3485,
+            0.9482
+          ],
+          "yaw": -1.2787
+        },
+        "quality": {
+          "voxel_count": 686,
+          "raw_voxel_count": 1171,
+          "multi_hit_ratio": 0.5858,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.0712
+        },
+        "pointcloud_uri": "clouds/obj_000018.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 18,
+        "first_seen_ns": 6878849766884,
+        "last_seen_ns": 6906629869300,
+        "best_frame_index": 270,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000018_table_03.jpg"
+      }
+    },
+    {
+      "id": "obj_000019",
+      "name": "cabinet_04",
+      "semantic": {
+        "label": "cabinet",
+        "mean_confidence": 0.4991,
+        "max_confidence": 0.6011,
+        "sources": {
+          "yoloe11s_seg": 10
+        },
+        "label_votes": {
+          "cabinet": 10
+        }
+      },
+      "attributes": {
+        "color": "black",
+        "rgb": [
+          23,
+          18,
+          19
+        ],
+        "color_votes": {
+          "black": 10
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -3.7562,
+          -1.9643,
+          -0.8511
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            -4.0054,
+            -2.2659,
+            -1.1145
+          ],
+          "max": [
+            -3.6898,
+            -1.7943,
+            -0.6228
+          ]
+        },
+        "obb": {
+          "center": [
+            -3.8544,
+            -2.0525,
+            -0.8686
+          ],
+          "size": [
+            0.499,
+            0.3165,
+            0.4917
+          ],
+          "yaw": -1.3028
+        },
+        "quality": {
+          "voxel_count": 345,
+          "raw_voxel_count": 516,
+          "multi_hit_ratio": 0.6686,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.0588
+        },
+        "pointcloud_uri": "clouds/obj_000019.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 10,
+        "first_seen_ns": 6878849766884,
+        "last_seen_ns": 6887135066466,
+        "best_frame_index": 105,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000019_cabinet_04.jpg"
+      }
+    },
+    {
+      "id": "obj_000020",
+      "name": "chair_05",
+      "semantic": {
+        "label": "chair",
+        "mean_confidence": 0.6169,
+        "max_confidence": 0.8525,
+        "sources": {
+          "yolo11s_seg": 15,
+          "yoloe11s_seg": 16
+        },
+        "label_votes": {
+          "chair": 31
+        }
+      },
+      "attributes": {
+        "color": "gray",
+        "rgb": [
+          56,
+          54,
+          51
+        ],
+        "color_votes": {
+          "gray": 26,
+          "black": 5
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          3.7372,
+          -0.013,
+          -0.7229
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            3.5893,
+            -0.2804,
+            -1.1219
+          ],
+          "max": [
+            4.4998,
+            0.1726,
+            -0.3663
+          ]
+        },
+        "obb": {
+          "center": [
+            4.048,
+            -0.0569,
+            -0.7441
+          ],
+          "size": [
+            0.9203,
+            0.4401,
+            0.7555
+          ],
+          "yaw": -0.0587
+        },
+        "quality": {
+          "voxel_count": 820,
+          "raw_voxel_count": 1282,
+          "multi_hit_ratio": 0.6396,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.0909
+        },
+        "pointcloud_uri": "clouds/obj_000020.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 31,
+        "first_seen_ns": 6880311913822,
+        "last_seen_ns": 6908579416454,
+        "best_frame_index": 325,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000020_chair_05.jpg"
+      }
+    },
+    {
+      "id": "obj_000025",
+      "name": "chair_09",
+      "semantic": {
+        "label": "chair",
+        "mean_confidence": 0.5371,
+        "max_confidence": 0.6368,
+        "sources": {
+          "yoloe11s_seg": 5,
+          "yolo11s_seg": 1
+        },
+        "label_votes": {
+          "chair": 6
+        }
+      },
+      "attributes": {
+        "color": "black",
+        "rgb": [
+          36,
+          33,
+          30
+        ],
+        "color_votes": {
+          "black": 6
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          5.4195,
+          0.7751,
+          -0.7098
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            5.2927,
+            0.6853,
+            -1.0711
+          ],
+          "max": [
+            5.6266,
+            0.9505,
+            -0.4974
+          ]
+        },
+        "obb": {
+          "center": [
+            5.4556,
+            0.8015,
+            -0.7843
+          ],
+          "size": [
+            0.3605,
+            0.2236,
+            0.5737
+          ],
+          "yaw": -0.3304
+        },
+        "quality": {
+          "voxel_count": 97,
+          "raw_voxel_count": 264,
+          "multi_hit_ratio": 0.3674,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.0327
+        },
+        "pointcloud_uri": "clouds/obj_000025.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 6,
+        "first_seen_ns": 6897857249460,
+        "last_seen_ns": 6901268832095,
+        "best_frame_index": 240,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000025_chair_09.jpg"
+      }
+    },
+    {
+      "id": "obj_000030",
+      "name": "cabinet_05",
+      "semantic": {
+        "label": "cabinet",
+        "mean_confidence": 0.7738,
+        "max_confidence": 0.8751,
+        "sources": {
+          "yoloe11s_seg": 8
+        },
+        "label_votes": {
+          "cabinet": 6,
+          "shelf": 2
+        }
+      },
+      "attributes": {
+        "color": "black",
+        "rgb": [
+          65,
+          64,
+          63
+        ],
+        "color_votes": {
+          "black": 6,
+          "blue": 2
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          7.4223,
+          -2.2609,
+          0.162
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            6.8645,
+            -2.6906,
+            -0.3159
+          ],
+          "max": [
+            8.5376,
+            -1.9638,
+            0.6118
+          ]
+        },
+        "obb": {
+          "center": [
+            7.7287,
+            -2.3089,
+            0.1479
+          ],
+          "size": [
+            1.6649,
+            0.5277,
+            0.9278
+          ],
+          "yaw": 0.185
+        },
+        "quality": {
+          "voxel_count": 1459,
+          "raw_voxel_count": 3426,
+          "multi_hit_ratio": 0.4259,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.2689
+        },
+        "pointcloud_uri": "clouds/obj_000030.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 8,
+        "first_seen_ns": 6906142494751,
+        "last_seen_ns": 6909554099469,
+        "best_frame_index": 340,
+        "merged_from": [
+          "obj_000031"
+        ]
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000030_cabinet_05.jpg"
+      }
+    },
+    {
+      "id": "obj_000032",
+      "name": "chair_06",
+      "semantic": {
+        "label": "chair",
+        "mean_confidence": 0.666,
+        "max_confidence": 0.7945,
+        "sources": {
+          "yoloe11s_seg": 28
+        },
+        "label_votes": {
+          "chair": 28
+        }
+      },
+      "attributes": {
+        "color": "blue",
+        "rgb": [
+          60,
+          66,
+          72
+        ],
+        "color_votes": {
+          "blue": 27,
+          "gray": 1
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -4.0118,
+          -0.7712,
+          -0.8869
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            -4.5726,
+            -1.1745,
+            -1.1406
+          ],
+          "max": [
+            -3.6129,
+            -0.605,
+            -0.4667
+          ]
+        },
+        "obb": {
+          "center": [
+            -4.0876,
+            -0.8617,
+            -0.8037
+          ],
+          "size": [
+            0.9763,
+            0.459,
+            0.6739
+          ],
+          "yaw": 0.3321
+        },
+        "quality": {
+          "voxel_count": 1242,
+          "raw_voxel_count": 2061,
+          "multi_hit_ratio": 0.6026,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.0652
+        },
+        "pointcloud_uri": "clouds/obj_000032.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 28,
+        "first_seen_ns": 6910528825817,
+        "last_seen_ns": 6923687830931,
+        "best_frame_index": 490,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000032_chair_06.jpg"
+      }
+    },
+    {
+      "id": "obj_000036",
+      "name": "whiteboard_02",
+      "semantic": {
+        "label": "whiteboard",
+        "mean_confidence": 0.787,
+        "max_confidence": 0.8825,
+        "sources": {
+          "yoloe11s_seg": 25
+        },
+        "label_votes": {
+          "whiteboard": 25
+        }
+      },
+      "attributes": {
+        "color": "white",
+        "rgb": [
+          167,
+          181,
+          194
+        ],
+        "color_votes": {
+          "white": 25
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -5.8377,
+          0.9753,
+          0.3728
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            -6.1013,
+            0.3184,
+            -0.2518
+          ],
+          "max": [
+            -5.6603,
+            1.9943,
+            0.8857
+          ]
+        },
+        "obb": {
+          "center": [
+            -5.8252,
+            1.1704,
+            0.3169
+          ],
+          "size": [
+            1.7295,
+            0.1902,
+            1.1375
+          ],
+          "yaw": -1.3368
+        },
+        "quality": {
+          "voxel_count": 4055,
+          "raw_voxel_count": 5033,
+          "multi_hit_ratio": 0.8057,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.0853
+        },
+        "pointcloud_uri": "clouds/obj_000036.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 25,
+        "first_seen_ns": 6911990937505,
+        "last_seen_ns": 6923687830931,
+        "best_frame_index": 500,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000036_whiteboard_02.jpg"
+      }
+    },
+    {
+      "id": "obj_000037",
+      "name": "chair_08",
+      "semantic": {
+        "label": "chair",
+        "mean_confidence": 0.523,
+        "max_confidence": 0.6594,
+        "sources": {
+          "yoloe11s_seg": 12
+        },
+        "label_votes": {
+          "chair": 12
+        }
+      },
+      "attributes": {
+        "color": "blue",
+        "rgb": [
+          69,
+          78,
+          85
+        ],
+        "color_votes": {
+          "blue": 11,
+          "gray": 1
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -3.7607,
+          -0.0414,
+          -0.7573
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            -4.5223,
+            -0.2932,
+            -1.1193
+          ],
+          "max": [
+            -3.5216,
+            0.3467,
+            -0.4115
+          ]
+        },
+        "obb": {
+          "center": [
+            -4.0296,
+            0.0198,
+            -0.7654
+          ],
+          "size": [
+            1.0453,
+            0.4799,
+            0.7078
+          ],
+          "yaw": -0.4514
+        },
+        "quality": {
+          "voxel_count": 563,
+          "raw_voxel_count": 1513,
+          "multi_hit_ratio": 0.3734,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.2353
+        },
+        "pointcloud_uri": "clouds/obj_000037.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 12,
+        "first_seen_ns": 6912478359346,
+        "last_seen_ns": 6923687830931,
+        "best_frame_index": 395,
+        "merged_from": [
+          "obj_000038"
+        ]
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000037_chair_08.jpg"
+      }
+    },
+    {
+      "id": "obj_000039",
+      "name": "shelf_01",
+      "semantic": {
+        "label": "shelf",
+        "mean_confidence": 0.5683,
+        "max_confidence": 0.7282,
+        "sources": {
+          "yoloe11s_seg": 22
+        },
+        "label_votes": {
+          "shelf": 22
+        }
+      },
+      "attributes": {
+        "color": "gray",
+        "rgb": [
+          118,
+          123,
+          126
+        ],
+        "color_votes": {
+          "gray": 22
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -5.9068,
+          1.7832,
+          -0.1738
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            -6.1365,
+            1.585,
+            -1.0878
+          ],
+          "max": [
+            -5.4885,
+            2.1044,
+            0.5581
+          ]
+        },
+        "obb": {
+          "center": [
+            -5.8402,
+            1.8096,
+            -0.2649
+          ],
+          "size": [
+            0.6995,
+            0.4412,
+            1.6458
+          ],
+          "yaw": -0.3966
+        },
+        "quality": {
+          "voxel_count": 3075,
+          "raw_voxel_count": 5076,
+          "multi_hit_ratio": 0.6058,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.0385
+        },
+        "pointcloud_uri": "clouds/obj_000039.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 22,
+        "first_seen_ns": 6912478359346,
+        "last_seen_ns": 6923687830931,
+        "best_frame_index": 420,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000039_shelf_01.jpg"
+      }
+    },
+    {
+      "id": "obj_000040",
+      "name": "cabinet_03",
+      "semantic": {
+        "label": "cabinet",
+        "mean_confidence": 0.5663,
+        "max_confidence": 0.753,
+        "sources": {
+          "yoloe11s_seg": 26
+        },
+        "label_votes": {
+          "cabinet": 26
+        }
+      },
+      "attributes": {
+        "color": "white",
+        "rgb": [
+          166,
+          172,
+          180
+        ],
+        "color_votes": {
+          "white": 23,
+          "brown": 1,
+          "orange": 2
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          -6.1395,
+          3.0425,
+          0.008
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            -6.7349,
+            2.1734,
+            -1.0869
+          ],
+          "max": [
+            -5.392,
+            4.3647,
+            0.9572
+          ]
+        },
+        "obb": {
+          "center": [
+            -5.9131,
+            3.3802,
+            -0.0649
+          ],
+          "size": [
+            2.3092,
+            1.117,
+            2.0441
+          ],
+          "yaw": -1.3234
+        },
+        "quality": {
+          "voxel_count": 11482,
+          "raw_voxel_count": 15000,
+          "multi_hit_ratio": 0.7655,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.4075
+        },
+        "pointcloud_uri": "clouds/obj_000040.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 26,
+        "first_seen_ns": 6912478359346,
+        "last_seen_ns": 6923687830931,
+        "best_frame_index": 505,
+        "merged_from": [
+          "obj_000043"
+        ]
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000040_cabinet_03.jpg"
+      }
+    },
+    {
+      "id": "obj_000041",
+      "name": "monitor_03",
+      "semantic": {
+        "label": "monitor",
+        "mean_confidence": 0.4353,
+        "max_confidence": 0.6074,
+        "sources": {
+          "yoloe11s_seg": 8
+        },
+        "label_votes": {
+          "monitor": 8
+        }
+      },
+      "attributes": {
+        "color": "black",
+        "rgb": [
+          47,
+          50,
+          57
+        ],
+        "color_votes": {
+          "gray": 2,
+          "black": 6
+        }
+      },
+      "geometry": {
+        "frame": "odom",
+        "position": [
+          1.1497,
+          -1.6033,
+          -0.2505
+        ],
+        "position_type": "fused_voxel_median",
+        "aabb": {
+          "min": [
+            0.985,
+            -1.6862,
+            -0.3412
+          ],
+          "max": [
+            1.3243,
+            -1.4895,
+            -0.1401
+          ]
+        },
+        "obb": {
+          "center": [
+            1.1452,
+            -1.5788,
+            -0.2406
+          ],
+          "size": [
+            0.3586,
+            0.1427,
+            0.2011
+          ],
+          "yaw": 0.3771
+        },
+        "quality": {
+          "voxel_count": 235,
+          "raw_voxel_count": 319,
+          "multi_hit_ratio": 0.7367,
+          "voxel_filter_mode": "min_hits_2",
+          "observation_position_std_m": 0.021
+        },
+        "pointcloud_uri": "clouds/obj_000041.ply"
+      },
+      "tracking": {
+        "status": "confirmed",
+        "observation_count": 8,
+        "first_seen_ns": 6912965675312,
+        "last_seen_ns": 6922713136999,
+        "best_frame_index": 420,
+        "merged_from": []
+      },
+      "assets": {
+        "crop_uri": "crops/obj_000041_monitor_03.jpg"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "on:obj_000041:obj_000013",
+      "source": "obj_000041",
+      "target": "obj_000013",
+      "predicate": "on",
+      "directed": true,
+      "reference_frame": "odom_gravity_z",
+      "method": {
+        "name": "vertical_contact_and_xy_support",
+        "vertical_tolerance_m": 0.18,
+        "min_xy_overlap": 0.45
+      },
+      "evidence": {
+        "vertical_gap_m": 0.0157,
+        "xy_support_overlap": 1.0,
+        "source_bottom_z": -0.3349,
+        "target_top_z": -0.3507
+      }
+    },
+    {
+      "id": "near:obj_000001:obj_000004",
+      "source": "obj_000001",
+      "target": "obj_000004",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.1262,
+        "aabb_xy_distance_m": 0.155,
+        "center_xy_distance_m": 0.5979
+      }
+    },
+    {
+      "id": "near:obj_000001:obj_000008",
+      "source": "obj_000001",
+      "target": "obj_000008",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.0028,
+        "aabb_xy_distance_m": 0.0,
+        "center_xy_distance_m": 0.6238
+      }
+    },
+    {
+      "id": "near:obj_000001:obj_000013",
+      "source": "obj_000001",
+      "target": "obj_000013",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.0002,
+        "aabb_xy_distance_m": 0.0,
+        "center_xy_distance_m": 2.8576
+      }
+    },
+    {
+      "id": "near:obj_000001:obj_000014",
+      "source": "obj_000001",
+      "target": "obj_000014",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.0699,
+        "aabb_xy_distance_m": 0.0655,
+        "center_xy_distance_m": 0.4302
+      }
+    },
+    {
+      "id": "near:obj_000002:obj_000005",
+      "source": "obj_000002",
+      "target": "obj_000005",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.2982,
+        "aabb_xy_distance_m": 0.3163,
+        "center_xy_distance_m": 1.1117
+      }
+    },
+    {
+      "id": "near:obj_000002:obj_000013",
+      "source": "obj_000002",
+      "target": "obj_000013",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.1822,
+        "aabb_xy_distance_m": 0.1346,
+        "center_xy_distance_m": 1.8686
+      }
+    },
+    {
+      "id": "near:obj_000002:obj_000014",
+      "source": "obj_000002",
+      "target": "obj_000014",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.5479,
+        "aabb_xy_distance_m": 0.1494,
+        "center_xy_distance_m": 1.1603
+      }
+    },
+    {
+      "id": "near:obj_000004:obj_000008",
+      "source": "obj_000004",
+      "target": "obj_000008",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.371,
+        "aabb_xy_distance_m": 0.3904,
+        "center_xy_distance_m": 1.056
+      }
+    },
+    {
+      "id": "near:obj_000004:obj_000011",
+      "source": "obj_000004",
+      "target": "obj_000011",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.5077,
+        "aabb_xy_distance_m": 0.2988,
+        "center_xy_distance_m": 0.8727
+      }
+    },
+    {
+      "id": "near:obj_000004:obj_000013",
+      "source": "obj_000004",
+      "target": "obj_000013",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.0372,
+        "aabb_xy_distance_m": 0.2541,
+        "center_xy_distance_m": 3.202
+      }
+    },
+    {
+      "id": "near:obj_000004:obj_000014",
+      "source": "obj_000004",
+      "target": "obj_000014",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.3397,
+        "aabb_xy_distance_m": 0.2565,
+        "center_xy_distance_m": 0.9405
+      }
+    },
+    {
+      "id": "near:obj_000005:obj_000013",
+      "source": "obj_000005",
+      "target": "obj_000013",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.0002,
+        "aabb_xy_distance_m": 0.0,
+        "center_xy_distance_m": 1.4384
+      }
+    },
+    {
+      "id": "near:obj_000005:obj_000014",
+      "source": "obj_000005",
+      "target": "obj_000014",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.0624,
+        "aabb_xy_distance_m": 0.1012,
+        "center_xy_distance_m": 1.0412
+      }
+    },
+    {
+      "id": "near:obj_000008:obj_000013",
+      "source": "obj_000008",
+      "target": "obj_000013",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.0011,
+        "aabb_xy_distance_m": 0.1884,
+        "center_xy_distance_m": 3.2151
+      }
+    },
+    {
+      "id": "near:obj_000008:obj_000014",
+      "source": "obj_000008",
+      "target": "obj_000014",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.3408,
+        "aabb_xy_distance_m": 0.3637,
+        "center_xy_distance_m": 0.864
+      }
+    },
+    {
+      "id": "near:obj_000012:obj_000015",
+      "source": "obj_000012",
+      "target": "obj_000015",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.2954,
+        "aabb_xy_distance_m": 0.3092,
+        "center_xy_distance_m": 0.6702
+      }
+    },
+    {
+      "id": "near:obj_000012:obj_000018",
+      "source": "obj_000012",
+      "target": "obj_000018",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.0017,
+        "aabb_xy_distance_m": 0.0,
+        "center_xy_distance_m": 0.6093
+      }
+    },
+    {
+      "id": "near:obj_000012:obj_000020",
+      "source": "obj_000012",
+      "target": "obj_000020",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.5081,
+        "aabb_xy_distance_m": 0.5275,
+        "center_xy_distance_m": 1.4392
+      }
+    },
+    {
+      "id": "near:obj_000013:obj_000014",
+      "source": "obj_000013",
+      "target": "obj_000014",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.0,
+        "aabb_xy_distance_m": 0.0,
+        "center_xy_distance_m": 2.4371
+      }
+    },
+    {
+      "id": "near:obj_000013:obj_000016",
+      "source": "obj_000013",
+      "target": "obj_000016",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.346,
+        "aabb_xy_distance_m": 0.4759,
+        "center_xy_distance_m": 2.8004
+      }
+    },
+    {
+      "id": "near:obj_000015:obj_000018",
+      "source": "obj_000015",
+      "target": "obj_000018",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.1623,
+        "aabb_xy_distance_m": 0.1862,
+        "center_xy_distance_m": 0.5799
+      }
+    },
+    {
+      "id": "near:obj_000016:obj_000020",
+      "source": "obj_000016",
+      "target": "obj_000020",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.0018,
+        "aabb_xy_distance_m": 0.0,
+        "center_xy_distance_m": 0.6723
+      }
+    },
+    {
+      "id": "near:obj_000032:obj_000037",
+      "source": "obj_000032",
+      "target": "obj_000037",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.2228,
+        "aabb_xy_distance_m": 0.3118,
+        "center_xy_distance_m": 0.7718
+      }
+    },
+    {
+      "id": "near:obj_000036:obj_000039",
+      "source": "obj_000036",
+      "target": "obj_000039",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.0001,
+        "aabb_xy_distance_m": 0.0,
+        "center_xy_distance_m": 0.8108
+      }
+    },
+    {
+      "id": "near:obj_000036:obj_000040",
+      "source": "obj_000036",
+      "target": "obj_000040",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.0895,
+        "aabb_xy_distance_m": 0.1791,
+        "center_xy_distance_m": 2.0891
+      }
+    },
+    {
+      "id": "near:obj_000039:obj_000040",
+      "source": "obj_000039",
+      "target": "obj_000040",
+      "predicate": "near",
+      "directed": false,
+      "reference_frame": "odom",
+      "method": {
+        "name": "xy_pointcloud_surface_min_distance",
+        "threshold_m": 0.55
+      },
+      "evidence": {
+        "distance_m": 0.0017,
+        "aabb_xy_distance_m": 0.069,
+        "center_xy_distance_m": 1.2806
+      }
+    },
+    {
+      "id": "right_of:obj_000001:obj_000002",
+      "source": "obj_000001",
+      "target": "obj_000002",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.7715,
+        "signed_left_m": -0.7715,
+        "depth_offset_m": -1.1911,
+        "surface_distance_m": 0.8301,
+        "center_xy_distance_m": 1.4191,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000001:obj_000004",
+      "source": "obj_000001",
+      "target": "obj_000004",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.34,
+        "signed_left_m": 0.34,
+        "depth_offset_m": -0.4918,
+        "surface_distance_m": 0.1262,
+        "center_xy_distance_m": 0.5979,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000001:obj_000005",
+      "source": "obj_000001",
+      "target": "obj_000005",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.3633,
+        "signed_left_m": -1.3633,
+        "depth_offset_m": -0.5535,
+        "surface_distance_m": 0.6526,
+        "center_xy_distance_m": 1.4714,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000001:obj_000011",
+      "source": "obj_000001",
+      "target": "obj_000011",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.9028,
+        "signed_left_m": 0.9028,
+        "depth_offset_m": -1.1256,
+        "surface_distance_m": 1.0277,
+        "center_xy_distance_m": 1.4429,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000001:obj_000013",
+      "source": "obj_000001",
+      "target": "obj_000013",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.0159,
+        "signed_left_m": -2.0159,
+        "depth_offset_m": -2.0253,
+        "surface_distance_m": 0.0002,
+        "center_xy_distance_m": 2.8576,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000001:obj_000014",
+      "source": "obj_000001",
+      "target": "obj_000014",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.4282,
+        "signed_left_m": -0.4282,
+        "depth_offset_m": -0.0422,
+        "surface_distance_m": 0.0699,
+        "center_xy_distance_m": 0.4302,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000001:obj_000019",
+      "source": "obj_000001",
+      "target": "obj_000019",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.6912,
+        "signed_left_m": 1.6912,
+        "depth_offset_m": -0.1899,
+        "surface_distance_m": 1.3111,
+        "center_xy_distance_m": 1.7018,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000001:obj_000032",
+      "source": "obj_000001",
+      "target": "obj_000032",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.2229,
+        "signed_left_m": 2.2229,
+        "depth_offset_m": 0.5678,
+        "surface_distance_m": 1.6342,
+        "center_xy_distance_m": 2.2942,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000001:obj_000037",
+      "source": "obj_000001",
+      "target": "obj_000037",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.1722,
+        "signed_left_m": 2.1722,
+        "depth_offset_m": 1.3801,
+        "surface_distance_m": 2.1442,
+        "center_xy_distance_m": 2.5735,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000002:obj_000001",
+      "source": "obj_000002",
+      "target": "obj_000001",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.0158,
+        "signed_left_m": 1.0158,
+        "depth_offset_m": 0.991,
+        "surface_distance_m": 0.8301,
+        "center_xy_distance_m": 1.4191,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000002:obj_000004",
+      "source": "obj_000002",
+      "target": "obj_000004",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.4475,
+        "signed_left_m": 1.4475,
+        "depth_offset_m": 0.3955,
+        "surface_distance_m": 0.8375,
+        "center_xy_distance_m": 1.5006,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000002:obj_000005",
+      "source": "obj_000002",
+      "target": "obj_000005",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.8154,
+        "signed_left_m": -0.8154,
+        "depth_offset_m": 0.7556,
+        "surface_distance_m": 0.2982,
+        "center_xy_distance_m": 1.1117,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000002:obj_000008",
+      "source": "obj_000002",
+      "target": "obj_000008",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.3436,
+        "signed_left_m": 1.3436,
+        "depth_offset_m": 1.4815,
+        "surface_distance_m": 1.2326,
+        "center_xy_distance_m": 2.0,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000002:obj_000011",
+      "source": "obj_000002",
+      "target": "obj_000011",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.1404,
+        "signed_left_m": 2.1404,
+        "depth_offset_m": -0.4312,
+        "surface_distance_m": 1.4874,
+        "center_xy_distance_m": 2.1834,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000002:obj_000013",
+      "source": "obj_000002",
+      "target": "obj_000013",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.7593,
+        "signed_left_m": -1.7593,
+        "depth_offset_m": -0.6296,
+        "surface_distance_m": 0.1822,
+        "center_xy_distance_m": 1.8686,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000002:obj_000041",
+      "source": "obj_000002",
+      "target": "obj_000041",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.7608,
+        "signed_left_m": -1.7608,
+        "depth_offset_m": -1.1204,
+        "surface_distance_m": 1.586,
+        "center_xy_distance_m": 2.087,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000003:obj_000005",
+      "source": "obj_000003",
+      "target": "obj_000005",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.1521,
+        "signed_left_m": 2.1521,
+        "depth_offset_m": -0.1846,
+        "surface_distance_m": 1.4452,
+        "center_xy_distance_m": 2.16,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000003:obj_000013",
+      "source": "obj_000003",
+      "target": "obj_000013",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.3403,
+        "signed_left_m": 1.3403,
+        "depth_offset_m": -0.9163,
+        "surface_distance_m": 0.8273,
+        "center_xy_distance_m": 1.6236,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000003:obj_000015",
+      "source": "obj_000003",
+      "target": "obj_000015",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.0747,
+        "signed_left_m": -1.0747,
+        "depth_offset_m": -1.9501,
+        "surface_distance_m": 1.6337,
+        "center_xy_distance_m": 2.2266,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000003:obj_000041",
+      "source": "obj_000003",
+      "target": "obj_000041",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.339,
+        "signed_left_m": 1.339,
+        "depth_offset_m": -1.4061,
+        "surface_distance_m": 1.3303,
+        "center_xy_distance_m": 1.9416,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000004:obj_000001",
+      "source": "obj_000004",
+      "target": "obj_000001",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.3863,
+        "signed_left_m": -0.3863,
+        "depth_offset_m": 0.4563,
+        "surface_distance_m": 0.1262,
+        "center_xy_distance_m": 0.5979,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000004:obj_000002",
+      "source": "obj_000004",
+      "target": "obj_000002",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.2492,
+        "signed_left_m": -1.2492,
+        "depth_offset_m": -0.8314,
+        "surface_distance_m": 0.8375,
+        "center_xy_distance_m": 1.5006,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000004:obj_000005",
+      "source": "obj_000004",
+      "target": "obj_000005",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.8972,
+        "signed_left_m": -1.8972,
+        "depth_offset_m": -0.2844,
+        "surface_distance_m": 0.9005,
+        "center_xy_distance_m": 1.9184,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000004:obj_000011",
+      "source": "obj_000004",
+      "target": "obj_000011",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.6477,
+        "signed_left_m": 0.6477,
+        "depth_offset_m": -0.5849,
+        "surface_distance_m": 0.5077,
+        "center_xy_distance_m": 0.8727,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000004:obj_000013",
+      "source": "obj_000004",
+      "target": "obj_000013",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.5948,
+        "signed_left_m": -2.5948,
+        "depth_offset_m": -1.8761,
+        "surface_distance_m": 0.0372,
+        "center_xy_distance_m": 3.202,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000004:obj_000014",
+      "source": "obj_000004",
+      "target": "obj_000014",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.8675,
+        "signed_left_m": -0.8675,
+        "depth_offset_m": 0.3633,
+        "surface_distance_m": 0.3397,
+        "center_xy_distance_m": 0.9405,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000004:obj_000019",
+      "source": "obj_000004",
+      "target": "obj_000019",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.5745,
+        "signed_left_m": 1.5745,
+        "depth_offset_m": 0.3964,
+        "surface_distance_m": 1.2253,
+        "center_xy_distance_m": 1.6236,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000004:obj_000032",
+      "source": "obj_000004",
+      "target": "obj_000032",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.2158,
+        "signed_left_m": 2.2158,
+        "depth_offset_m": 1.1656,
+        "surface_distance_m": 1.92,
+        "center_xy_distance_m": 2.5037,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000005:obj_000001",
+      "source": "obj_000005",
+      "target": "obj_000001",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.4712,
+        "signed_left_m": 1.4712,
+        "depth_offset_m": -0.0232,
+        "surface_distance_m": 0.6526,
+        "center_xy_distance_m": 1.4714,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000005:obj_000002",
+      "source": "obj_000005",
+      "target": "obj_000002",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.6684,
+        "signed_left_m": 0.6684,
+        "depth_offset_m": -0.8883,
+        "surface_distance_m": 0.2982,
+        "center_xy_distance_m": 1.1117,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000005:obj_000003",
+      "source": "obj_000005",
+      "target": "obj_000003",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.9396,
+        "signed_left_m": -1.9396,
+        "depth_offset_m": -0.9505,
+        "surface_distance_m": 1.4452,
+        "center_xy_distance_m": 2.16,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000005:obj_000004",
+      "source": "obj_000005",
+      "target": "obj_000004",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.8019,
+        "signed_left_m": 1.8019,
+        "depth_offset_m": -0.6582,
+        "surface_distance_m": 0.9005,
+        "center_xy_distance_m": 1.9184,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000005:obj_000008",
+      "source": "obj_000005",
+      "target": "obj_000008",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.7229,
+        "signed_left_m": 1.7229,
+        "depth_offset_m": 0.4365,
+        "surface_distance_m": 0.9129,
+        "center_xy_distance_m": 1.7774,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000005:obj_000011",
+      "source": "obj_000005",
+      "target": "obj_000011",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.3179,
+        "signed_left_m": 2.3179,
+        "depth_offset_m": -1.5287,
+        "surface_distance_m": 1.8285,
+        "center_xy_distance_m": 2.7766,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000005:obj_000013",
+      "source": "obj_000005",
+      "target": "obj_000013",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.8017,
+        "signed_left_m": -0.8017,
+        "depth_offset_m": -1.1942,
+        "surface_distance_m": 0.0002,
+        "center_xy_distance_m": 1.4384,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000005:obj_000014",
+      "source": "obj_000005",
+      "target": "obj_000014",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.0348,
+        "signed_left_m": 1.0348,
+        "depth_offset_m": 0.1153,
+        "surface_distance_m": 0.0624,
+        "center_xy_distance_m": 1.0412,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000008:obj_000005",
+      "source": "obj_000008",
+      "target": "obj_000005",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.3322,
+        "signed_left_m": -1.3322,
+        "depth_offset_m": -1.1765,
+        "surface_distance_m": 0.9129,
+        "center_xy_distance_m": 1.7774,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000008:obj_000013",
+      "source": "obj_000008",
+      "target": "obj_000013",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.8529,
+        "signed_left_m": -1.8529,
+        "depth_offset_m": -2.6274,
+        "surface_distance_m": 0.0011,
+        "center_xy_distance_m": 3.2151,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000008:obj_000014",
+      "source": "obj_000008",
+      "target": "obj_000014",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.5695,
+        "signed_left_m": -0.5695,
+        "depth_offset_m": -0.6498,
+        "surface_distance_m": 0.3408,
+        "center_xy_distance_m": 0.864,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000008:obj_000019",
+      "source": "obj_000008",
+      "target": "obj_000019",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.2194,
+        "signed_left_m": 1.2194,
+        "depth_offset_m": -0.598,
+        "surface_distance_m": 0.9489,
+        "center_xy_distance_m": 1.3582,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000008:obj_000032",
+      "source": "obj_000008",
+      "target": "obj_000032",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.6842,
+        "signed_left_m": 1.6842,
+        "depth_offset_m": 0.2533,
+        "surface_distance_m": 0.8945,
+        "center_xy_distance_m": 1.7031,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000008:obj_000037",
+      "source": "obj_000008",
+      "target": "obj_000037",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.6395,
+        "signed_left_m": 1.6395,
+        "depth_offset_m": 1.0555,
+        "surface_distance_m": 1.3475,
+        "center_xy_distance_m": 1.9499,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000009:obj_000015",
+      "source": "obj_000009",
+      "target": "obj_000015",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.6779,
+        "signed_left_m": 1.6779,
+        "depth_offset_m": -1.6094,
+        "surface_distance_m": 1.8063,
+        "center_xy_distance_m": 2.325,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000009:obj_000018",
+      "source": "obj_000009",
+      "target": "obj_000018",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.935,
+        "signed_left_m": 1.935,
+        "depth_offset_m": -2.1643,
+        "surface_distance_m": 2.0981,
+        "center_xy_distance_m": 2.9031,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000010:obj_000002",
+      "source": "obj_000010",
+      "target": "obj_000002",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.587,
+        "signed_left_m": 1.587,
+        "depth_offset_m": 2.7916,
+        "surface_distance_m": 1.8074,
+        "center_xy_distance_m": 3.2111,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000010:obj_000013",
+      "source": "obj_000010",
+      "target": "obj_000013",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.3625,
+        "signed_left_m": -1.3625,
+        "depth_offset_m": 2.5569,
+        "surface_distance_m": 1.9901,
+        "center_xy_distance_m": 2.8973,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000011:obj_000001",
+      "source": "obj_000011",
+      "target": "obj_000001",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.1633,
+        "signed_left_m": -1.1633,
+        "depth_offset_m": 0.8537,
+        "surface_distance_m": 1.0277,
+        "center_xy_distance_m": 1.4429,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000011:obj_000002",
+      "source": "obj_000011",
+      "target": "obj_000002",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.0948,
+        "signed_left_m": -2.0948,
+        "depth_offset_m": -0.6157,
+        "surface_distance_m": 1.4874,
+        "center_xy_distance_m": 2.1834,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000011:obj_000004",
+      "source": "obj_000011",
+      "target": "obj_000004",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.7346,
+        "signed_left_m": -0.7346,
+        "depth_offset_m": 0.4712,
+        "surface_distance_m": 0.5077,
+        "center_xy_distance_m": 0.8727,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000011:obj_000005",
+      "source": "obj_000011",
+      "target": "obj_000005",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.7677,
+        "signed_left_m": -2.7677,
+        "depth_offset_m": -0.2222,
+        "surface_distance_m": 1.8285,
+        "center_xy_distance_m": 2.7766,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000011:obj_000008",
+      "source": "obj_000011",
+      "target": "obj_000008",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.8397,
+        "signed_left_m": -0.8397,
+        "depth_offset_m": 1.5054,
+        "surface_distance_m": 0.8835,
+        "center_xy_distance_m": 1.7237,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000011:obj_000013",
+      "source": "obj_000011",
+      "target": "obj_000013",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 3.4586,
+        "signed_left_m": -3.4586,
+        "depth_offset_m": -2.0007,
+        "surface_distance_m": 1.0059,
+        "center_xy_distance_m": 3.9956,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000011:obj_000014",
+      "source": "obj_000011",
+      "target": "obj_000014",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.6874,
+        "signed_left_m": -1.6874,
+        "depth_offset_m": 0.6623,
+        "surface_distance_m": 1.3073,
+        "center_xy_distance_m": 1.8127,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000011:obj_000019",
+      "source": "obj_000011",
+      "target": "obj_000019",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.0875,
+        "signed_left_m": 1.0875,
+        "depth_offset_m": 1.1206,
+        "surface_distance_m": 0.9985,
+        "center_xy_distance_m": 1.5615,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000012:obj_000003",
+      "source": "obj_000012",
+      "target": "obj_000003",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.8735,
+        "signed_left_m": 0.8735,
+        "depth_offset_m": 1.6766,
+        "surface_distance_m": 1.0906,
+        "center_xy_distance_m": 1.8905,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000012:obj_000013",
+      "source": "obj_000012",
+      "target": "obj_000013",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.7056,
+        "signed_left_m": 2.7056,
+        "depth_offset_m": 0.3914,
+        "surface_distance_m": 0.947,
+        "center_xy_distance_m": 2.7337,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000012:obj_000015",
+      "source": "obj_000012",
+      "target": "obj_000015",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.6619,
+        "signed_left_m": -0.6619,
+        "depth_offset_m": -0.1053,
+        "surface_distance_m": 0.2954,
+        "center_xy_distance_m": 0.6702,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000012:obj_000016",
+      "source": "obj_000012",
+      "target": "obj_000016",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.0575,
+        "signed_left_m": 1.0575,
+        "depth_offset_m": -1.254,
+        "surface_distance_m": 0.8225,
+        "center_xy_distance_m": 1.6404,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000012:obj_000018",
+      "source": "obj_000012",
+      "target": "obj_000018",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.3113,
+        "signed_left_m": -0.3113,
+        "depth_offset_m": -0.5238,
+        "surface_distance_m": 0.0017,
+        "center_xy_distance_m": 0.6093,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000013:obj_000001",
+      "source": "obj_000013",
+      "target": "obj_000001",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.8156,
+        "signed_left_m": 2.8156,
+        "depth_offset_m": 0.4883,
+        "surface_distance_m": 0.0002,
+        "center_xy_distance_m": 2.8576,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000013:obj_000002",
+      "source": "obj_000013",
+      "target": "obj_000002",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.8663,
+        "signed_left_m": 1.8663,
+        "depth_offset_m": -0.0922,
+        "surface_distance_m": 0.1822,
+        "center_xy_distance_m": 1.8686,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000013:obj_000003",
+      "source": "obj_000013",
+      "target": "obj_000003",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.5635,
+        "signed_left_m": -1.5635,
+        "depth_offset_m": 0.4379,
+        "surface_distance_m": 0.8273,
+        "center_xy_distance_m": 1.6236,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000013:obj_000004",
+      "source": "obj_000013",
+      "target": "obj_000004",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 3.1897,
+        "signed_left_m": 3.1897,
+        "depth_offset_m": -0.2802,
+        "surface_distance_m": 0.0372,
+        "center_xy_distance_m": 3.202,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000013:obj_000005",
+      "source": "obj_000013",
+      "target": "obj_000005",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.0376,
+        "signed_left_m": 1.0376,
+        "depth_offset_m": 0.9961,
+        "surface_distance_m": 0.0002,
+        "center_xy_distance_m": 1.4384,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000013:obj_000008",
+      "source": "obj_000013",
+      "target": "obj_000008",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 3.1014,
+        "signed_left_m": 3.1014,
+        "depth_offset_m": 0.8474,
+        "surface_distance_m": 0.0011,
+        "center_xy_distance_m": 3.2151,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000013:obj_000011",
+      "source": "obj_000013",
+      "target": "obj_000011",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 3.7488,
+        "signed_left_m": 3.7488,
+        "depth_offset_m": -1.3824,
+        "surface_distance_m": 1.0059,
+        "center_xy_distance_m": 3.9956,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000013:obj_000012",
+      "source": "obj_000013",
+      "target": "obj_000012",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.2275,
+        "signed_left_m": -2.2275,
+        "depth_offset_m": -1.5848,
+        "surface_distance_m": 0.947,
+        "center_xy_distance_m": 2.7337,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000013:obj_000014",
+      "source": "obj_000013",
+      "target": "obj_000014",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.3062,
+        "signed_left_m": 2.3062,
+        "depth_offset_m": 0.7879,
+        "surface_distance_m": 0.0,
+        "center_xy_distance_m": 2.4371,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000013:obj_000015",
+      "source": "obj_000013",
+      "target": "obj_000015",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.6981,
+        "signed_left_m": -2.6981,
+        "depth_offset_m": -1.9292,
+        "surface_distance_m": 1.818,
+        "center_xy_distance_m": 3.3169,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000013:obj_000016",
+      "source": "obj_000013",
+      "target": "obj_000016",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.4172,
+        "signed_left_m": -1.4172,
+        "depth_offset_m": -2.4153,
+        "surface_distance_m": 0.346,
+        "center_xy_distance_m": 2.8004,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000013:obj_000018",
+      "source": "obj_000013",
+      "target": "obj_000018",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.4523,
+        "signed_left_m": -2.4523,
+        "depth_offset_m": -2.2236,
+        "surface_distance_m": 1.0958,
+        "center_xy_distance_m": 3.3103,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000013:obj_000019",
+      "source": "obj_000013",
+      "target": "obj_000019",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 4.3906,
+        "signed_left_m": 4.3906,
+        "depth_offset_m": -1.1275,
+        "surface_distance_m": 1.4947,
+        "center_xy_distance_m": 4.533,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000013:obj_000020",
+      "source": "obj_000013",
+      "target": "obj_000020",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.8364,
+        "signed_left_m": -1.8364,
+        "depth_offset_m": -2.7232,
+        "surface_distance_m": 0.7971,
+        "center_xy_distance_m": 3.2846,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000013:obj_000032",
+      "source": "obj_000013",
+      "target": "obj_000032",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 4.7042,
+        "signed_left_m": 4.7042,
+        "depth_offset_m": -0.8496,
+        "surface_distance_m": 1.7204,
+        "center_xy_distance_m": 4.7803,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000013:obj_000037",
+      "source": "obj_000013",
+      "target": "obj_000037",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 4.6795,
+        "signed_left_m": 4.6795,
+        "depth_offset_m": 0.0093,
+        "surface_distance_m": 2.1706,
+        "center_xy_distance_m": 4.6795,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000014:obj_000001",
+      "source": "obj_000014",
+      "target": "obj_000001",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.4301,
+        "signed_left_m": 0.4301,
+        "depth_offset_m": -0.0107,
+        "surface_distance_m": 0.0699,
+        "center_xy_distance_m": 0.4302,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000014:obj_000004",
+      "source": "obj_000014",
+      "target": "obj_000004",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.767,
+        "signed_left_m": 0.767,
+        "depth_offset_m": -0.5443,
+        "surface_distance_m": 0.3397,
+        "center_xy_distance_m": 0.9405,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000014:obj_000005",
+      "source": "obj_000014",
+      "target": "obj_000005",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.9632,
+        "signed_left_m": -0.9632,
+        "depth_offset_m": -0.3953,
+        "surface_distance_m": 0.0624,
+        "center_xy_distance_m": 1.0412,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000014:obj_000008",
+      "source": "obj_000014",
+      "target": "obj_000008",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.6856,
+        "signed_left_m": 0.6856,
+        "depth_offset_m": 0.5258,
+        "surface_distance_m": 0.3408,
+        "center_xy_distance_m": 0.864,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000014:obj_000011",
+      "source": "obj_000014",
+      "target": "obj_000011",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.3155,
+        "signed_left_m": 1.3155,
+        "depth_offset_m": -1.2472,
+        "surface_distance_m": 1.3073,
+        "center_xy_distance_m": 1.8127,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000014:obj_000013",
+      "source": "obj_000014",
+      "target": "obj_000013",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.6587,
+        "signed_left_m": -1.6587,
+        "depth_offset_m": -1.7855,
+        "surface_distance_m": 0.0,
+        "center_xy_distance_m": 2.4371,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000014:obj_000019",
+      "source": "obj_000014",
+      "target": "obj_000019",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.0622,
+        "signed_left_m": 2.0622,
+        "depth_offset_m": -0.4077,
+        "surface_distance_m": 1.8695,
+        "center_xy_distance_m": 2.1021,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000014:obj_000032",
+      "source": "obj_000014",
+      "target": "obj_000032",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.5476,
+        "signed_left_m": 2.5476,
+        "depth_offset_m": 0.2856,
+        "surface_distance_m": 1.9633,
+        "center_xy_distance_m": 2.5635,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000015:obj_000003",
+      "source": "obj_000015",
+      "target": "obj_000003",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.5402,
+        "signed_left_m": 1.5402,
+        "depth_offset_m": 1.608,
+        "surface_distance_m": 1.6337,
+        "center_xy_distance_m": 2.2266,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000015:obj_000009",
+      "source": "obj_000015",
+      "target": "obj_000009",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.1428,
+        "signed_left_m": -2.1428,
+        "depth_offset_m": 0.9023,
+        "surface_distance_m": 1.8063,
+        "center_xy_distance_m": 2.325,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000015:obj_000012",
+      "source": "obj_000015",
+      "target": "obj_000012",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.6695,
+        "signed_left_m": 0.6695,
+        "depth_offset_m": 0.0306,
+        "surface_distance_m": 0.2954,
+        "center_xy_distance_m": 0.6702,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000015:obj_000013",
+      "source": "obj_000015",
+      "target": "obj_000013",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 3.315,
+        "signed_left_m": 3.315,
+        "depth_offset_m": 0.1126,
+        "surface_distance_m": 1.818,
+        "center_xy_distance_m": 3.3169,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000015:obj_000016",
+      "source": "obj_000015",
+      "target": "obj_000016",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.7217,
+        "signed_left_m": 1.7217,
+        "depth_offset_m": -1.3435,
+        "surface_distance_m": 1.818,
+        "center_xy_distance_m": 2.1839,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000015:obj_000018",
+      "source": "obj_000015",
+      "target": "obj_000018",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.3556,
+        "signed_left_m": 0.3556,
+        "depth_offset_m": -0.4581,
+        "surface_distance_m": 0.1623,
+        "center_xy_distance_m": 0.5799,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000015:obj_000020",
+      "source": "obj_000015",
+      "target": "obj_000020",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.1917,
+        "signed_left_m": 1.1917,
+        "depth_offset_m": -1.3697,
+        "surface_distance_m": 1.4804,
+        "center_xy_distance_m": 1.8155,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000016:obj_000012",
+      "source": "obj_000016",
+      "target": "obj_000012",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.2646,
+        "signed_left_m": -1.2646,
+        "depth_offset_m": 1.0449,
+        "surface_distance_m": 0.8225,
+        "center_xy_distance_m": 1.6404,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000016:obj_000013",
+      "source": "obj_000016",
+      "target": "obj_000013",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.0584,
+        "signed_left_m": 2.0584,
+        "depth_offset_m": 1.8987,
+        "surface_distance_m": 0.346,
+        "center_xy_distance_m": 2.8004,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000016:obj_000015",
+      "source": "obj_000016",
+      "target": "obj_000015",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.0353,
+        "signed_left_m": -2.0353,
+        "depth_offset_m": 0.7916,
+        "surface_distance_m": 1.818,
+        "center_xy_distance_m": 2.1839,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000016:obj_000018",
+      "source": "obj_000016",
+      "target": "obj_000018",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.6291,
+        "signed_left_m": -1.6291,
+        "depth_offset_m": 0.4531,
+        "surface_distance_m": 1.0214,
+        "center_xy_distance_m": 1.6909,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000016:obj_000020",
+      "source": "obj_000016",
+      "target": "obj_000020",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.6453,
+        "signed_left_m": -0.6453,
+        "depth_offset_m": -0.1887,
+        "surface_distance_m": 0.0018,
+        "center_xy_distance_m": 0.6723,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000016:obj_000025",
+      "source": "obj_000016",
+      "target": "obj_000025",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.4963,
+        "signed_left_m": -1.4963,
+        "depth_offset_m": -1.9025,
+        "surface_distance_m": 1.024,
+        "center_xy_distance_m": 2.4204,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000016:obj_000041",
+      "source": "obj_000016",
+      "target": "obj_000041",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.0561,
+        "signed_left_m": 2.0561,
+        "depth_offset_m": 1.4092,
+        "surface_distance_m": 2.1758,
+        "center_xy_distance_m": 2.4927,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000018:obj_000003",
+      "source": "obj_000018",
+      "target": "obj_000003",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.283,
+        "signed_left_m": 1.283,
+        "depth_offset_m": 2.1278,
+        "surface_distance_m": 1.8252,
+        "center_xy_distance_m": 2.4847,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000018:obj_000009",
+      "source": "obj_000018",
+      "target": "obj_000009",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.6557,
+        "signed_left_m": -2.6557,
+        "depth_offset_m": 1.1727,
+        "surface_distance_m": 2.0981,
+        "center_xy_distance_m": 2.9031,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000018:obj_000012",
+      "source": "obj_000018",
+      "target": "obj_000012",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.3384,
+        "signed_left_m": 0.3384,
+        "depth_offset_m": 0.5067,
+        "surface_distance_m": 0.0017,
+        "center_xy_distance_m": 0.6093,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000018:obj_000013",
+      "source": "obj_000018",
+      "target": "obj_000013",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 3.2382,
+        "signed_left_m": 3.2382,
+        "depth_offset_m": 0.6874,
+        "surface_distance_m": 1.0958,
+        "center_xy_distance_m": 3.3103,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000018:obj_000015",
+      "source": "obj_000018",
+      "target": "obj_000015",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.3822,
+        "signed_left_m": -0.3822,
+        "depth_offset_m": 0.4361,
+        "surface_distance_m": 0.1623,
+        "center_xy_distance_m": 0.5799,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000018:obj_000016",
+      "source": "obj_000018",
+      "target": "obj_000016",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.4811,
+        "signed_left_m": 1.4811,
+        "depth_offset_m": -0.8159,
+        "surface_distance_m": 1.0214,
+        "center_xy_distance_m": 1.6909,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000018:obj_000020",
+      "source": "obj_000018",
+      "target": "obj_000020",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.904,
+        "signed_left_m": 0.904,
+        "depth_offset_m": -0.8662,
+        "surface_distance_m": 0.6895,
+        "center_xy_distance_m": 1.252,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000019:obj_000001",
+      "source": "obj_000019",
+      "target": "obj_000001",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.5713,
+        "signed_left_m": -1.5713,
+        "depth_offset_m": -0.6536,
+        "surface_distance_m": 1.3111,
+        "center_xy_distance_m": 1.7018,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000019:obj_000004",
+      "source": "obj_000019",
+      "target": "obj_000004",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.2875,
+        "signed_left_m": -1.2875,
+        "depth_offset_m": -0.9892,
+        "surface_distance_m": 1.2253,
+        "center_xy_distance_m": 1.6236,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000019:obj_000008",
+      "source": "obj_000019",
+      "target": "obj_000008",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.3578,
+        "signed_left_m": -1.3578,
+        "depth_offset_m": 0.0323,
+        "surface_distance_m": 0.9489,
+        "center_xy_distance_m": 1.3582,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000019:obj_000011",
+      "source": "obj_000019",
+      "target": "obj_000011",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.7841,
+        "signed_left_m": -0.7841,
+        "depth_offset_m": -1.3504,
+        "surface_distance_m": 0.9985,
+        "center_xy_distance_m": 1.5615,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000019:obj_000013",
+      "source": "obj_000019",
+      "target": "obj_000013",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.9207,
+        "signed_left_m": -2.9207,
+        "depth_offset_m": -3.4667,
+        "surface_distance_m": 1.4947,
+        "center_xy_distance_m": 4.533,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000019:obj_000014",
+      "source": "obj_000019",
+      "target": "obj_000014",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.9074,
+        "signed_left_m": -1.9074,
+        "depth_offset_m": -0.8837,
+        "surface_distance_m": 1.8695,
+        "center_xy_distance_m": 2.1021,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000019:obj_000032",
+      "source": "obj_000019",
+      "target": "obj_000032",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.5953,
+        "signed_left_m": 0.5953,
+        "depth_offset_m": 1.0651,
+        "surface_distance_m": 0.6579,
+        "center_xy_distance_m": 1.2202,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000020:obj_000013",
+      "source": "obj_000020",
+      "target": "obj_000013",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.7273,
+        "signed_left_m": 2.7273,
+        "depth_offset_m": 1.8304,
+        "surface_distance_m": 0.7971,
+        "center_xy_distance_m": 3.2846,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000020:obj_000015",
+      "source": "obj_000020",
+      "target": "obj_000015",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.4405,
+        "signed_left_m": -1.4405,
+        "depth_offset_m": 1.105,
+        "surface_distance_m": 1.4804,
+        "center_xy_distance_m": 1.8155,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000020:obj_000016",
+      "source": "obj_000020",
+      "target": "obj_000016",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.6598,
+        "signed_left_m": 0.6598,
+        "depth_offset_m": 0.1291,
+        "surface_distance_m": 0.0018,
+        "center_xy_distance_m": 0.6723,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000020:obj_000018",
+      "source": "obj_000020",
+      "target": "obj_000018",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.0167,
+        "signed_left_m": -1.0167,
+        "depth_offset_m": 0.7306,
+        "surface_distance_m": 0.6895,
+        "center_xy_distance_m": 1.252,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000020:obj_000025",
+      "source": "obj_000020",
+      "target": "obj_000025",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.8787,
+        "signed_left_m": -0.8787,
+        "depth_offset_m": -1.6368,
+        "surface_distance_m": 1.1495,
+        "center_xy_distance_m": 1.8577,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000025:obj_000016",
+      "source": "obj_000025",
+      "target": "obj_000016",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.8647,
+        "signed_left_m": 1.8647,
+        "depth_offset_m": 1.5431,
+        "surface_distance_m": 1.024,
+        "center_xy_distance_m": 2.4204,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000025:obj_000020",
+      "source": "obj_000025",
+      "target": "obj_000020",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.071,
+        "signed_left_m": 1.071,
+        "depth_offset_m": 1.518,
+        "surface_distance_m": 1.1495,
+        "center_xy_distance_m": 1.8577,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000032:obj_000001",
+      "source": "obj_000032",
+      "target": "obj_000001",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.3516,
+        "signed_left_m": -1.3516,
+        "depth_offset_m": -1.8538,
+        "surface_distance_m": 1.6342,
+        "center_xy_distance_m": 2.2942,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000032:obj_000004",
+      "source": "obj_000032",
+      "target": "obj_000004",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.1858,
+        "signed_left_m": -1.1858,
+        "depth_offset_m": -2.2051,
+        "surface_distance_m": 1.92,
+        "center_xy_distance_m": 2.5037,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000032:obj_000008",
+      "source": "obj_000032",
+      "target": "obj_000008",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.2273,
+        "signed_left_m": -1.2273,
+        "depth_offset_m": -1.1809,
+        "surface_distance_m": 0.8945,
+        "center_xy_distance_m": 1.7031,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000032:obj_000014",
+      "source": "obj_000032",
+      "target": "obj_000014",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.5421,
+        "signed_left_m": -1.5421,
+        "depth_offset_m": -2.0479,
+        "surface_distance_m": 1.9633,
+        "center_xy_distance_m": 2.5635,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000032:obj_000036",
+      "source": "obj_000032",
+      "target": "obj_000036",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.9432,
+        "signed_left_m": 1.9432,
+        "depth_offset_m": -1.6149,
+        "surface_distance_m": 1.6203,
+        "center_xy_distance_m": 2.5267,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000036:obj_000032",
+      "source": "obj_000036",
+      "target": "obj_000032",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.2589,
+        "signed_left_m": -2.2589,
+        "depth_offset_m": -1.132,
+        "surface_distance_m": 1.6203,
+        "center_xy_distance_m": 2.5267,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000036:obj_000037",
+      "source": "obj_000036",
+      "target": "obj_000037",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.2771,
+        "signed_left_m": -2.2771,
+        "depth_offset_m": -0.4033,
+        "surface_distance_m": 1.0436,
+        "center_xy_distance_m": 2.3125,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000036:obj_000039",
+      "source": "obj_000036",
+      "target": "obj_000039",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.7767,
+        "signed_left_m": 0.7767,
+        "depth_offset_m": -0.233,
+        "surface_distance_m": 0.0001,
+        "center_xy_distance_m": 0.8108,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000036:obj_000040",
+      "source": "obj_000036",
+      "target": "obj_000040",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.5697,
+        "signed_left_m": 1.5697,
+        "depth_offset_m": -1.3786,
+        "surface_distance_m": 0.0895,
+        "center_xy_distance_m": 2.0891,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000037:obj_000036",
+      "source": "obj_000037",
+      "target": "obj_000036",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.2468,
+        "signed_left_m": 1.2468,
+        "depth_offset_m": -1.9476,
+        "surface_distance_m": 1.0436,
+        "center_xy_distance_m": 2.3125,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000037:obj_000039",
+      "source": "obj_000037",
+      "target": "obj_000039",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.3467,
+        "signed_left_m": 1.3467,
+        "depth_offset_m": -2.4741,
+        "surface_distance_m": 1.6552,
+        "center_xy_distance_m": 2.8169,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000039:obj_000036",
+      "source": "obj_000039",
+      "target": "obj_000036",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.8105,
+        "signed_left_m": -0.8105,
+        "depth_offset_m": -0.0234,
+        "surface_distance_m": 0.0001,
+        "center_xy_distance_m": 0.8108,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000039:obj_000037",
+      "source": "obj_000039",
+      "target": "obj_000037",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.5667,
+        "signed_left_m": -2.5667,
+        "depth_offset_m": -1.1606,
+        "surface_distance_m": 1.6552,
+        "center_xy_distance_m": 2.8169,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000039:obj_000040",
+      "source": "obj_000039",
+      "target": "obj_000040",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 0.9296,
+        "signed_left_m": 0.9296,
+        "depth_offset_m": -0.8808,
+        "surface_distance_m": 0.0017,
+        "center_xy_distance_m": 1.2806,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000040:obj_000036",
+      "source": "obj_000040",
+      "target": "obj_000036",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.0881,
+        "signed_left_m": -2.0881,
+        "depth_offset_m": 0.0642,
+        "surface_distance_m": 0.0895,
+        "center_xy_distance_m": 2.0891,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000040:obj_000039",
+      "source": "obj_000040",
+      "target": "obj_000039",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.185,
+        "signed_left_m": -1.185,
+        "depth_offset_m": 0.4855,
+        "surface_distance_m": 0.0017,
+        "center_xy_distance_m": 1.2806,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000041:obj_000002",
+      "source": "obj_000041",
+      "target": "obj_000002",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 2.0557,
+        "signed_left_m": 2.0557,
+        "depth_offset_m": 0.3599,
+        "surface_distance_m": 1.586,
+        "center_xy_distance_m": 2.087,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000041:obj_000003",
+      "source": "obj_000041",
+      "target": "obj_000003",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.719,
+        "signed_left_m": -1.719,
+        "depth_offset_m": 0.9027,
+        "surface_distance_m": 1.3303,
+        "center_xy_distance_m": 1.9416,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "left_of:obj_000041:obj_000005",
+      "source": "obj_000041",
+      "target": "obj_000005",
+      "predicate": "left_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.1438,
+        "signed_left_m": 1.1438,
+        "depth_offset_m": 1.4747,
+        "surface_distance_m": 1.0293,
+        "center_xy_distance_m": 1.8663,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    },
+    {
+      "id": "right_of:obj_000041:obj_000016",
+      "source": "obj_000041",
+      "target": "obj_000016",
+      "predicate": "right_of",
+      "directed": true,
+      "reference_frame": "observer_los",
+      "method": {
+        "name": "observer_line_of_sight_lateral_projection",
+        "max_surface_distance_m": 2.2,
+        "min_lateral_m": 0.25,
+        "lateral_to_depth_ratio": 0.5
+      },
+      "evidence": {
+        "lateral_offset_m": 1.5581,
+        "signed_left_m": -1.5581,
+        "depth_offset_m": -1.9457,
+        "surface_distance_m": 2.1758,
+        "center_xy_distance_m": 2.4927,
+        "observer_position_odom": [
+          -3.3876,
+          1.2564,
+          -0.0494
+        ]
+      }
+    }
+  ]
+}

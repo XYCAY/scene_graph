@@ -1,122 +1,112 @@
-# Odin1 椅子场景图构建（第一版）
+# Odin1 移动机器人多类别三维场景图构建（v0.2）
 
-一个基于 ROS 2 Humble 和 Odin1 rosbag 的轻量、离线场景图构建示例。当前只检测椅子，输出物体类别、三维位置、AABB 空间范围、跨帧实例 ID 和椅子间的 `near` 关系。
+基于 ROS 2 Humble 和留形科技 Odin1 rosbag 的轻量、可解释三维场景图自动构建与查询工具。支持多类别实例分割、FishPoly 点云投影、多视角体素融合、空间关系推理及语义导航目标点解算。
 
-本版本强调可解释和可复现：不使用点云融合、CLIP、LLM 或端到端场景图网络。
+> v0.1 仅椅子构建脚本仍以 `chair_graph` 命令保留，用于对照回归。
 
 ## 处理流程
 
 ```text
-离线读取 rosbag
-→ YOLO11s-seg 检测椅子
-→ FishPoly 模型将 odom 点云投影到图像
-→ Z-buffer + 实例掩码提取椅子点
-→ 稳健三维位置与 AABB
-→ 使用 odometry 和相机外参统一到 odom
-→ 中心距离门控 + 同帧一对一关联
-→ 多次观测确认节点
-→ JSON / JSONL / 俯视 PNG
+离线读取 rosbag（图像 + cloud_slam + 高低频 odometry + TF）
+→ YOLO11s-seg（椅子）+ YOLOE-11s-seg（开放词汇文本提示 + 负样本竞争）
+→ 多帧点云累积 + FishPoly 投影 + 窗口遮挡判断 + 掩码腐蚀
+→ 距离自适应 3D DBSCAN 最大簇 + 尺寸/落地先验 + HSV 主色
+→ 跨帧匈牙利全局匹配（点云重叠率 + 中心距离）+ 体素融合
+→ 后处理同类合并与跨类子集抑制
+→ 几何空间关系（near / on / left_of / right_of）
+→ JSON / JSONL / PLY / 俯视 PNG / 实例拼图 / RViz Markers / 中文报告
 ```
 
-`map` 不是必需的。当前 Odin1 bag 没有 `map`，因此统一使用 `odom`。直接相机 TF 频率较低且早于图像结束，程序使用完整覆盖 bag 的高低频 odometry 计算每帧 `odom → imu`，再从已有 `odom → camera_0` 求固定 `imu → camera_0` 外参。
+### 坐标系与关系约定
+
+- **全局坐标系**：当前 Odin1 bag 统一使用 `odom`（右手系，`+Z` 竖直向上）。程序用覆盖完整 bag 的高低频 odometry 构造 `odom → imu`，并由首条直接相机 TF 求解固定外参 `imu → camera_0`。
+- **视角无关关系**：
+  - `near`（无向）：两物体融合点云的 XY 表面最小距离 $\le 0.55\text{ m}$。
+  - `on`（有向，`A on B`）：支撑面 $B \in \{\text{table, cabinet, shelf}\}$，被支撑物底部高度与支撑面顶部垂向间隙 $\le 0.18\text{ m}$ 且水平支撑重叠 $\ge 0.45$。
+- **观察者视线方向关系（`observer_los`）**：
+  - `left_of` / `right_of`（有向）：以观察者位置 $\mathbf{p}_{\text{obs}}$（默认取录制起始相机位置，查询时可指定任意机器人坐标）指向参照物 $B$ 的水平视线 $\hat{\mathbf{f}}$ 为前向，$\hat{\mathbf{u}}=(0,0,1)$ 为上向，$\hat{\mathbf{l}}=\hat{\mathbf{u}}\times\hat{\mathbf{f}}$ 为左向，根据目标物 $A$ 相对 $B$ 的横向投影判定，并在每条边与 `conventions.direction_reference` 中显式记录参照系与观察者坐标。
 
 ## 输入要求
-
-默认读取以下话题：
 
 | 话题 | 类型 | 用途 |
 | --- | --- | --- |
 | `/odin1/image/compressed` | `sensor_msgs/msg/CompressedImage` | JPEG 彩色图 |
-| `/odin1/cloud_slam` | `sensor_msgs/msg/PointCloud2` | `odom` 下的 xyz/rgb 点云 |
+| `/odin1/cloud_slam` | `sensor_msgs/msg/PointCloud2` | `odom` 下的三维点云 |
 | `/odin1/odometry` | `nav_msgs/msg/Odometry` | 低频机体位姿 |
 | `/odin1/odometry_highfreq` | `nav_msgs/msg/Odometry` | 高频机体位姿 |
-| `/tf` | `tf2_msgs/msg/TFMessage` | 相机外参和其他静态变换 |
+| `/tf` | `tf2_msgs/msg/TFMessage` | 相机外参及其他变换 |
 
-图像与点云按消息时间戳配对。标定文件采用 Odin1 驱动的 `cam_0: FishPoly` 格式。
+标定文件采用 Odin1 驱动的 `cam_0: FishPoly` YAML 格式（默认自动查找 `~/.ros/odin_ros_driver/calib.yaml`）。
 
 ## 环境与构建
 
-依赖：Ubuntu 22.04、ROS 2 Humble、Python 3.10、OpenCV、NumPy、PyYAML、Ultralytics，以及已下载的 `yolo11s-seg.pt`。
-
-将仓库放入 ROS 2 工作区后：
+依赖：Ubuntu 22.04、ROS 2 Humble、Python 3.10、OpenCV、NumPy、SciPy、Open3D、PyYAML、Ultralytics，以及权重 `~/yolo11s-seg.pt` 与 `~/weights/yoloe-11s-seg.pt`（首次运行开放词汇提示时自动缓存提示词权重至 `~/weights/prompt_cache/`）。
 
 ```bash
 cd ~/sg_ws
-rosdep install --from-paths scene_graph --ignore-src -r -y
-python3 -m pip install -r scene_graph/requirements.txt
-colcon build --symlink-install --packages-select bag_reader
+python3 -m pip install -r src/scene_graph/requirements.txt
+colcon build --packages-select bag_reader
 source install/setup.bash
 ```
 
-如果模型权重不在 `~/yolo11s-seg.pt`，运行时通过 `--weights` 指定。
+## 运行命令
 
-## 运行
-
-```bash
-ros2 run bag_reader chair_graph \
-  ~/bags/20261127_demo_layout_a/bag \
-  --calibration ~/odin_ws/src/odin_ros_driver/config/calib.yaml \
-  --weights ~/yolo11s-seg.pt \
-  --output ~/bags/20261127_demo_layout_a/chair_graph \
-  --stride 10 \
-  --debug
-```
-
-也可以直接运行源码：
+### 1. 单场景自动建图（`scene_graph`）
 
 ```bash
-python3 bag_reader/bag_reader/chair_scene_graph.py BAG_PATH \
-  --calibration CALIB_YAML --weights YOLO11S_SEG_PT --output OUTPUT_DIR
+ros2 run bag_reader scene_graph ~/bags/20261127_demo_layout_a
 ```
 
-### 主要参数
+常用参数：`--output`、`--calibration`、`--config`（覆盖 `default_config.yaml`）、`--set key.sub=val`、`--stride`、`--start`、`--end`、`--debug`。
 
-| 参数 | 默认值 | 含义 |
-| --- | ---: | --- |
-| `--stride` | 10 | 每隔多少张图像处理一次；10 Hz 图像下约为 1 Hz |
-| `--confidence` | 0.5 | YOLO 椅子检测置信度阈值 |
-| `--association-distance` | 0.8 | `odom` 中位置关联门控，单位米 |
-| `--min-observations` | 2 | 节点确认所需观测次数 |
-| `--near-distance` | 0.6 | 椅子 AABB 地面投影最小距离的 near 阈值 |
-| `--start / --end` | 全序列 | 按图像索引限制处理范围，便于调试 |
-| `--include-tentative` | 关闭 | 是否将候选节点也写入主图 |
-| `--debug` | 关闭 | 保存逐帧检测与点云投影检查图 |
+### 2. 多场景批量建图（`batch_graph`）
 
-## 输出
+```bash
+ros2 run bag_reader batch_graph --root ~/bags
+```
+
+自动扫描有效 Odin1 bag 目录（默认跳过 `*_dropouts`），复用单份检测模型顺序构建并生成 `scene_graph_batch/batch_summary.md`。
+
+### 3. 关系查询与语义导航目标点解算（`query_graph`）
+
+```bash
+# 查询“桌子旁边的椅子”排序
+ros2 run bag_reader query_graph ~/bags/20261127_demo_layout_a/scene_graph_v2 \
+  --target chair --near-class table
+
+# 解算“走到黑色椅子右侧 1.0 米”的目标位姿
+ros2 run bag_reader query_graph ~/bags/20261127_demo_layout_a/scene_graph_v2 \
+  --target chair --color black --nav-side right --distance 1.0
+```
+
+### 4. 旧版单类椅子回归入口（`chair_graph`）
+
+```bash
+ros2 run bag_reader chair_graph ~/bags/20261127_demo_layout_a/bag \
+  --calibration ~/.ros/odin_ros_driver/calib.yaml \
+  --output ~/bags/20261127_demo_layout_a/chair_graph
+```
+
+## 输出目录结构
 
 ```text
 OUTPUT_DIR/
-├── scene_graph.json       # 当前场景图：objects + edges
-├── observations.jsonl     # 每次有效三维观测及关联候选
-├── scene_graph.png        # odom XY 俯视图
-├── calib.yaml             # 本次标定副本
-└── debug/                 # 可选：逐帧检查图
+├── scene_graph.json       # 属性图主文件（conventions / summary / objects / edges）
+├── observations.jsonl     # 全部三维观测与关联候选记录
+├── scene_graph.png        # 带点云底图、轨迹、旋转 OBB 与关系边的俯视图
+├── gallery.jpg            # 全部确认物体的缩略图拼图（便于人工核查）
+├── crops/                 # 各实例代表帧裁剪图
+├── clouds/                # 各实例及场景融合点云（.ply）
+├── markers.json           # RViz MarkerArray 描述清单
+├── report.md              # 中文质量诊断与查询校验报告
+└── calib.yaml             # 本次标定副本
 ```
-
-节点包含稳定 ID、类别、`odom` 位置、位置定义、AABB、观测状态和观测计数。边包含 source、target、谓词、参考系、计算方法、阈值和距离证据。原始图像、掩码和大型点云不作为默认输出；完整数据仍由输入 bag 保存。
 
 ## 示例结果
 
-`examples/demo_layout_a/` 保存一份小型 JSON 和俯视图，不含原始 bag。
-
-使用 49.55 秒 `demo_layout_a` bag、stride 10 的实测结果：
-
-- 51 个检测时刻，覆盖首尾帧；
-- 143 条有效三维观测；
-- 7 个确认椅子节点；
-- 2 条椅子间 `near` 边；
-- 两把主要椅子分别保持 51 和 50 次观测。
-
-这些数字用于验证自动化流程，不代表已完成真值精度评测。远处背景椅子也会入图，个别 AABB 仍受稀疏点云或背景点影响。
-
-## 当前边界与后续方向
-
-- 当前只处理椅子；远处物体不主动删除，以保留场景完整性。
-- 关联只使用类别、位置和简单的一对一分配，尚未使用 OBB、点云形状或 CLIP。
-- `near` 只基于椅子 AABB 的 XY 距离；左右、前后、支撑和包含关系尚未实现。
-- 后续可增加节点位置波动、点云质量和 `tentative/confirmed` 可视化，但不应为了演示数量而隐藏真实观测。
-- 导航时的目标选择属于后续任务层，不在当前建图流程中做 Top-K 或实验区过滤。
+- `examples/demo_layout_a/`：v0.1 椅子基线示例（7 个椅子节点、2 条 `near` 边）。
+- `examples/demo_layout_a_v2/`：v0.2 多类别示例（25 个确认物体：chair/table/cabinet/monitor/trash_bin/shelf/whiteboard，165 条关系；“桌子旁边的椅子”自动命中推入桌下的近位椅 `chair_02`，点云表面间距 `0.000 m`）。
 
 ## License
 
-Apache-2.0，见 [LICENSE](LICENSE)。模型权重、Ultralytics 及其他依赖仍分别遵循各自许可证。
+Apache-2.0，见 [LICENSE](LICENSE)。模型权重、Ultralytics 及其他依赖分别遵循各自许可证。
